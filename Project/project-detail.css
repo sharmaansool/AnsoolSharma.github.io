@@ -1,0 +1,267 @@
+/* 
+   Ansool Sharma - Project Details Pages Stylesheet
+   Inherits global variables and resets from style.css
+*/
+
+/* --- Top Navigation Header modifications for sub-pages --- */
+.back-btn-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 600;
+    transition: var(--transition-fast);
+    padding: 8px 16px;
+    border-radius: 20px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+}
+
+.back-btn-container:hover {
+    color: var(--color-violet);
+    border-color: var(--color-violet);
+    transform: translateX(-4px);
+}
+
+/* --- Project Detail Layout --- */
+.project-detail-hero {
+    min-height: 50vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 140px;
+    margin-bottom: 50px;
+}
+
+.project-detail-meta {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.project-detail-title {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin-bottom: 24px;
+}
+
+.project-github-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 700;
+    padding: 12px 24px;
+    border-radius: 30px;
+    background: var(--bg-glass);
+    border: 1px solid var(--border-glass);
+    transition: var(--transition-smooth);
+    width: fit-content;
+}
+
+.project-github-link:hover {
+    background: var(--text-primary);
+    color: var(--bg-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px var(--shadow-color);
+}
+
+.project-details-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 40px;
+    margin-top: 20px;
+}
+
+.details-main-content {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+.details-card {
+    padding: 40px;
+}
+
+.details-card h3 {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--color-violet);
+}
+
+.details-card p {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.7;
+    margin-bottom: 20px;
+}
+
+.details-card p:last-child {
+    margin-bottom: 0;
+}
+
+.details-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.details-list li {
+    position: relative;
+    padding-left: 28px;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+}
+
+.details-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--color-cyan);
+    font-weight: 700;
+}
+
+/* Sidebar Info Block */
+.details-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+}
+
+.sidebar-widget {
+    padding: 30px;
+}
+
+.sidebar-widget h3 {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 20px;
+    border-bottom: 1px solid var(--border-glass);
+    padding-bottom: 10px;
+}
+
+.tech-stack-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.tech-tag {
+    background: var(--bg-primary);
+    border: 1px solid var(--border-glass);
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    transition: var(--transition-fast);
+}
+
+.tech-tag:hover {
+    border-color: var(--color-violet);
+    color: var(--color-violet);
+}
+
+.sidebar-meta-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.sidebar-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.meta-label {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.meta-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+/* Floating Return Home floating dock */
+.floating-home-dock {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--bg-glass);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-glass);
+    border-radius: 40px;
+    padding: 10px 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+    z-index: 1000;
+}
+
+.floating-home-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: var(--transition-smooth);
+}
+
+.floating-home-link:hover {
+    color: var(--color-violet);
+    transform: scale(1.02);
+}
+
+/* Animations for sub-pages load */
+.fade-up-in {
+    animation: fadeUpIn 0.8s var(--ease-out-expo) forwards;
+}
+
+@keyframes fadeUpIn {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* --- Responsive Layout modifications --- */
+@media (max-width: 900px) {
+    .project-details-grid {
+        grid-template-columns: 1fr;
+    }
+    .project-detail-title {
+        font-size: 2.5rem;
+    }
+}
+@media (max-width: 480px) {
+    .project-detail-hero {
+        padding-top: 100px;
+    }
+    .details-card {
+        padding: 24px;
+    }
+}
