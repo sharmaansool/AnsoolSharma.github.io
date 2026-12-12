@@ -261,6 +261,19 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .pc3{background:linear-gradient(135deg,var(--cog),var(--amg));color:var(--co)}
 .pc4{background:linear-gradient(135deg,var(--mng),var(--vg));color:var(--mn)}
 .pc5{background:linear-gradient(135deg,var(--vg),var(--cog));color:var(--v)}
+.pc-more{background:linear-gradient(135deg,rgba(124,58,237,.18),rgba(6,182,212,.14),rgba(249,115,22,.12));color:var(--v)}
+.proj-more-card{cursor:pointer;border-style:dashed;border-color:rgba(124,58,237,.38)}
+.proj-more-card:hover{border-color:var(--v)}
+.proj-more-card.is-open{border-style:solid;border-color:rgba(249,115,22,.48)}
+.proj-more-card .pm-fan-l,.proj-more-card .pm-fan-r{transform-box:fill-box;transform-origin:center bottom;transition:transform .55s var(--ease)}
+.proj-more-card:hover .pm-fan-l,.proj-more-card.is-open .pm-fan-l{transform:translate(-10px,-4px) rotate(-9deg)}
+.proj-more-card:hover .pm-fan-r,.proj-more-card.is-open .pm-fan-r{transform:translate(10px,-4px) rotate(9deg)}
+.proj-more-card .pm-plus{transform-box:fill-box;transform-origin:center;transition:transform .5s var(--ease),stroke .35s var(--ease)}
+.proj-more-card.is-open .pm-plus{transform:rotate(45deg);stroke:var(--co)}
+.proj-more-card.is-open .more-btn{color:var(--co)}
+.proj-hidden{display:none!important}
+.proj-reveal{animation:projIn .55s var(--ease) both}
+@keyframes projIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.97)}to{opacity:1;transform:translate3d(0,0,0) scale(1)}}
 .proj-thumb svg{width:100%;height:100%;display:block;will-change:transform;transition:transform .65s var(--ease)}
 .proj-card:hover .proj-thumb svg{transform:scale(1.05)}
 .proj-info{padding:26px;display:flex;flex-direction:column;flex-grow:1}
@@ -739,7 +752,7 @@ button.ni{background:transparent;border:none;font-size:inherit}
         <h2 class="sec-title">Academic Projects</h2>
         <div class="sec-line"></div>
       </div>
-      <div class="proj-grid sr">
+      <div class="proj-grid sr" id="projGrid">
         <div class="card proj-card">
           <div class="proj-thumb pc1">
             <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -948,6 +961,44 @@ button.ni{background:transparent;border:none;font-size:inherit}
                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
               </a>
               <a href="Project/project-task-manager.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <!-- Add 6th+ project cards below; they stay hidden behind the More card until expanded -->
+        <div class="card proj-card proj-more-card" id="projToggleCard" role="button" tabindex="0" aria-expanded="false" aria-label="Show more projects">
+          <div class="proj-thumb pc-more">
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <circle cx="200" cy="105" r="78" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <g class="pm-fan-l">
+                <rect x="118" y="54" width="104" height="110" rx="14" fill="var(--bg0)" fill-opacity="0.58" stroke="#06b6d4" stroke-opacity="0.48" stroke-width="1.4"/>
+                <rect x="132" y="72" width="54" height="6" rx="3" fill="#06b6d4" fill-opacity="0.6"/>
+                <rect x="132" y="86" width="72" height="5" rx="2.5" fill="var(--t2)" fill-opacity="0.35"/>
+              </g>
+              <g class="pm-fan-r">
+                <rect x="178" y="54" width="104" height="110" rx="14" fill="var(--bg0)" fill-opacity="0.58" stroke="#f97316" stroke-opacity="0.48" stroke-width="1.4"/>
+                <rect x="192" y="72" width="54" height="6" rx="3" fill="#f97316" fill-opacity="0.6"/>
+                <rect x="192" y="86" width="72" height="5" rx="2.5" fill="var(--t2)" fill-opacity="0.35"/>
+              </g>
+              <rect x="144" y="42" width="112" height="126" rx="18" fill="var(--bg0)" fill-opacity="0.86" stroke="currentColor" stroke-opacity="0.5" stroke-width="1.8"/>
+              <circle cx="200" cy="105" r="28" fill="var(--vg)" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.5"/>
+              <g class="pm-plus" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+                <line x1="200" y1="93" x2="200" y2="117"/>
+                <line x1="188" y1="105" x2="212" y2="105"/>
+              </g>
+              <rect x="24" y="20" width="90" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.76" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"/>
+              <circle cx="38" cy="32" r="4" fill="#22c55e"/>
+              <text id="projBadgeTxt" x="48" y="36" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700">+ MORE</text>
+            </svg>
+          </div>
+          <div class="proj-info">
+            <div class="proj-tags"><span class="proj-tag">Archive</span><span class="proj-tag">AI &amp; ML</span><span class="proj-tag">More Builds</span></div>
+            <h3 id="projToggleTitle">More Projects</h3>
+            <p class="proj-desc" id="projToggleDesc">Expand to view additional projects, experiments, and upcoming AI &amp; data builds.</p>
+            <div class="proj-links">
+              <a href="https://github.com/sharmaansool" target="_blank" rel="noopener noreferrer" class="gh-link" aria-label="GitHub profile" onclick="event.stopPropagation()">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <span class="more-btn" id="projToggleBtn"><span>More</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></span>
             </div>
           </div>
         </div>
@@ -1687,6 +1738,72 @@ document.querySelectorAll('.skill-card').forEach(function(card){
   window.addEventListener('resize',function(){
     if(Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;scatter();}
   });
+})();
+
+// Expandable More/Close project card (auto-hides any 6th+ projects until clicked)
+(function initMoreProjects(){
+  var grid=document.getElementById('projGrid');
+  var toggleCard=document.getElementById('projToggleCard');
+  var titleEl=document.getElementById('projToggleTitle');
+  var descEl=document.getElementById('projToggleDesc');
+  var btnEl=document.getElementById('projToggleBtn');
+  var badgeEl=document.getElementById('projBadgeTxt');
+  if(!grid||!toggleCard)return;
+
+  var LIMIT=5;
+  var allCards=Array.prototype.slice.call(grid.querySelectorAll('.proj-card:not(#projToggleCard)'));
+  var extras=allCards.slice(LIMIT);
+  var isOpen=false;
+
+  function sync(){
+    extras.forEach(function(card,idx){
+      if(isOpen){
+        card.classList.remove('proj-hidden');
+        card.classList.add('proj-reveal');
+        card.style.animationDelay=(idx*65)+'ms';
+      }else{
+        card.classList.add('proj-hidden');
+        card.classList.remove('proj-reveal');
+        card.style.animationDelay='';
+      }
+    });
+
+    if(isOpen){
+      grid.appendChild(toggleCard);
+    }else if(extras.length){
+      grid.insertBefore(toggleCard,extras[0]);
+    }
+
+    toggleCard.classList.toggle('is-open',isOpen);
+    toggleCard.setAttribute('aria-expanded',String(isOpen));
+    toggleCard.setAttribute('aria-label',isOpen?'Close extra projects':'Show more projects');
+
+    if(badgeEl)badgeEl.textContent=isOpen?'CLOSE':'+ MORE';
+    if(titleEl)titleEl.textContent=isOpen?(extras.length?'Show Less':'All Projects Shown'):'More Projects';
+    if(descEl){
+      descEl.textContent=isOpen
+        ?(extras.length?'Showing all '+allCards.length+' projects. Click Close to collapse back to the top 5.':'Showing all '+allCards.length+' featured projects. More AI & full-stack builds are coming soon — or explore GitHub.')
+        :'Expand to view additional projects, experiments, and upcoming AI & data builds.';
+    }
+    if(btnEl){
+      btnEl.innerHTML=isOpen
+        ?'<span>Close</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4l8 8"/><path d="M12 4l-8 8"/></svg>'
+        :'<span>More</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg>';
+    }
+    measureSections();
+  }
+
+  function toggle(){
+    isOpen=!isOpen;
+    sync();
+  }
+
+  toggleCard.addEventListener('click',toggle);
+  toggleCard.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle();}
+  });
+
+  sync();
 })();
 
 // Contact form feedback
