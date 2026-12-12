@@ -9,9 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* =====================================================
-   TOKENS
-===================================================== */
+/* Theme palette and easing curves */
 :root {
   --bg0:#06080f; --bg1:#0c0f1e;
   --glass:rgba(12,15,30,0.65); --glass-h:rgba(18,22,45,0.88);
@@ -24,8 +22,7 @@
   --co:#f97316; --cog:rgba(249,115,22,0.18);
   --mn:#22c55e; --mng:rgba(34,197,94,0.18);
   --am:#eab308; --amg:rgba(234,179,8,0.18);
-  --ease:cubic-bezier(0.16,1,0.3,1);
-  --fast:cubic-bezier(0.25,0.46,0.45,0.94);
+  --ease:cubic-bezier(0.22,1,0.36,1);
 }
 .light{
   --bg0:#f4f6ff; --bg1:#fff;
@@ -36,9 +33,7 @@
   --grad:linear-gradient(135deg,#7c3aed,#f97316);
 }
 
-/* =====================================================
-   RESET
-===================================================== */
+/* Base reset */
 *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
 html{scroll-behavior:smooth;overflow-x:hidden}
 body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg0);color:var(--t1);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -48,18 +43,14 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 ::-webkit-scrollbar-track{background:var(--bg0)}
 ::-webkit-scrollbar-thumb{background:var(--v);border-radius:3px}
 
-/* =====================================================
-   PARALLAX BLOBS (fixed background)
-===================================================== */
+/* Ambient background blobs */
 #blobs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:var(--blob-op);will-change:transform}
+.blob{position:absolute;border-radius:50%;filter:blur(64px);opacity:var(--blob-op);will-change:transform;transform:translate3d(0,0,0);backface-visibility:hidden}
 .b1{width:40vw;height:40vw;background:radial-gradient(circle,var(--v) 0%,transparent 70%);top:-10%;left:-10%}
 .b2{width:48vw;height:48vw;background:radial-gradient(circle,var(--cy) 0%,transparent 70%);bottom:0;right:-15%}
-.b3{width:30vw;height:30vw;background:radial-gradient(circle,var(--co) 0%,transparent 70%);top:40%;left:48%;transform:translate(-50%,-50%)}
+.b3{width:30vw;height:30vw;background:radial-gradient(circle,var(--co) 0%,transparent 70%);top:40%;left:48%;transform:translate3d(-50%,-50%,0)}
 
-/* =====================================================
-   HERO — sticky, full viewport
-===================================================== */
+/* Hero section */
 #hero-wrap{
   position:sticky;
   top:0;
@@ -73,26 +64,72 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
   flex-direction:column;
   justify-content:center;
   position:relative;
-  padding:140px 40px 80px;
-  max-width:1180px;
+  padding:96px 40px 80px;
+  max-width:1240px;
   margin:0 auto;
   transform-origin:center top;
   will-change:transform,opacity;
+  backface-visibility:hidden;
 }
-.badge{
-  display:inline-block;padding:6px 16px;border-radius:24px;
-  background:var(--vg);color:var(--v);font-size:.78rem;font-weight:800;
-  letter-spacing:2px;text-transform:uppercase;margin-bottom:28px;
-  border:1px solid rgba(124,58,237,.3);
+.hero-grid{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:36px;width:100%;
+}
+.hero-copy{flex:1 1 520px;min-width:0}
+.hero-photo-wrap{
+  position:relative;
+  flex:0 0 clamp(320px,38vw,480px);
+  display:flex;align-items:flex-end;justify-content:center;
+  pointer-events:none;
+}
+.hero-photo-wrap::before{
+  content:'';position:absolute;inset:12% 8% 4%;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,var(--vg) 0%,var(--cyg) 48%,transparent 74%);
+  filter:blur(34px);opacity:.85;z-index:0;
+}
+.hero-photo{
+  position:relative;z-index:1;width:100%;height:auto;display:block;
+  object-fit:contain;
+  filter:contrast(1.03) saturate(.95) brightness(.96);
+  -webkit-mask-image:
+    radial-gradient(ellipse 74% 82% at 50% 44%,#000 62%,rgba(0,0,0,.6) 82%,transparent 100%),
+    linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,.75) 82%,transparent 99%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    radial-gradient(ellipse 74% 82% at 50% 44%,#000 62%,rgba(0,0,0,.6) 82%,transparent 100%),
+    linear-gradient(to bottom,#000 0%,#000 68%,rgba(0,0,0,.75) 82%,transparent 99%);
+  mask-composite:intersect;
+  transition:filter .4s var(--ease);
+}
+.light .hero-photo{filter:contrast(1.02) brightness(1)}
+.hero-doodles{
+  position:absolute;inset:0;z-index:1;pointer-events:none;overflow:hidden;
+}
+.ai-doodle{
+  position:absolute;pointer-events:none;
+  color:#ffffff;opacity:var(--dop,.6);will-change:transform;
+  filter:drop-shadow(0 4px 12px rgba(0,0,0,.22));
+  animation:doodleFloatA 5.8s ease-in-out infinite alternate;
+  transition:color .35s var(--ease),opacity .35s var(--ease);
+}
+.light .ai-doodle{color:#0b0f19;opacity:calc(var(--dop,.6) + .12);filter:drop-shadow(0 4px 12px rgba(14,20,50,.08))}
+@keyframes doodleFloatA{
+  0%{transform:translate3d(-3px,4px,0) rotate(calc(var(--r,0deg) - 4deg))}
+  100%{transform:translate3d(4px,-10px,0) rotate(calc(var(--r,0deg) + 4deg))}
+}
+@keyframes doodleFloatB{
+  0%{transform:translate3d(3px,-4px,0) rotate(calc(var(--r,0deg) + 4deg))}
+  100%{transform:translate3d(-4px,9px,0) rotate(calc(var(--r,0deg) - 4deg))}
 }
 .hero-title{
   font-family:'Space Grotesk',sans-serif;
   font-size:clamp(2.8rem,6vw,5.5rem);
-  line-height:1.06;font-weight:800;letter-spacing:-2px;margin-bottom:28px;
+  line-height:1.06;font-weight:800;letter-spacing:-2px;margin-bottom:20px;
 }
 .greet{display:block;font-size:clamp(1.2rem,2.5vw,1.9rem);font-weight:400;color:var(--t2);margin-bottom:6px}
 .hero-name{color:var(--v);}
-.hero-sub{font-size:clamp(.95rem,1.5vw,1.2rem);color:var(--t2);max-width:540px;margin-bottom:48px;line-height:1.8}
+.hero-sub{font-size:clamp(1rem,1.5vw,1.22rem);color:var(--t1);font-weight:500;max-width:560px;margin-bottom:12px;line-height:1.6}
+.hero-desc{font-size:clamp(.92rem,1.2vw,1.02rem);color:var(--t2);max-width:560px;margin-bottom:34px;line-height:1.72}
 .hero-ctas{display:flex;gap:16px;flex-wrap:wrap}
 
 /* Hero scroll indicator */
@@ -105,21 +142,15 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .mouse{width:20px;height:32px;border:2px solid var(--t3);border-radius:12px;position:relative}
 .wheel{
   width:4px;height:8px;background:var(--t3);border-radius:2px;
-  position:absolute;top:6px;left:50%;transform:translateX(-50%);
-  animation:wh 1.6s ease-in-out infinite;
+  position:absolute;top:6px;left:50%;transform:translate3d(-50%,0,0);
+  animation:wh 1.9s cubic-bezier(0.45,0,0.55,1) infinite;
 }
-@keyframes wh{0%{opacity:0;transform:translateX(-50%) translateY(0)}40%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(10px)}}
+@keyframes wh{0%{opacity:0;transform:translate3d(-50%,0,0)}40%{opacity:1}100%{opacity:0;transform:translate3d(-50%,10px,0)}}
 
-/* =====================================================
-   STACKED CARD SECTIONS
-   Each section slides UP over the hero like a card
-===================================================== */
-.stack-spacer{height:100vh} /* pushes content below hero */
-
+/* Stacked sections that slide over the hero */
 .stack-outer{
   position:relative;
   z-index:10;
-  /* Pulls sections up slightly so they overlap hero bottom edge */
   margin-top:-60px;
 }
 
@@ -131,12 +162,6 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
   position:relative;
 }
 
-/* First card gets extra rounding visual */
-.stack-card:first-child{
-  border-radius:32px 32px 0 0;
-}
-
-/* Card top notch line */
 .stack-card::before{
   content:'';
   position:absolute;
@@ -147,56 +172,48 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
   border-radius:2px;
 }
 
-/* =====================================================
-   INNER WRAP
-===================================================== */
 .wrap{max-width:1180px;margin:0 auto;padding:0 40px}
 
-/* =====================================================
-   GLASS CARD
-===================================================== */
+/* Shared glass card */
 .card{
   background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
   border:1px solid var(--border);border-radius:22px;
-  box-shadow:0 8px 32px var(--shadow);transition:.45s var(--ease);
+  box-shadow:0 8px 32px var(--shadow);
+  transition:transform .5s var(--ease),background .35s var(--ease),border-color .35s var(--ease),box-shadow .5s var(--ease);
 }
 .card:hover{
   background:var(--glass-h);border-color:var(--vg);
-  box-shadow:0 16px 48px var(--shadow);transform:translateY(-6px);
+  box-shadow:0 16px 48px var(--shadow);transform:translate3d(0,-6px,0);
 }
 
-/* =====================================================
-   SECTION HEADER
-===================================================== */
+/* Section headings */
 .sec-head{margin-bottom:50px}
 .sec-tag{display:block;font-size:.75rem;font-weight:800;letter-spacing:3px;text-transform:uppercase;color:var(--v);margin-bottom:10px}
 .sec-title{font-family:'Space Grotesk',sans-serif;font-size:2.4rem;font-weight:700;letter-spacing:-1px;color:var(--t1)}
 .sec-line{width:56px;height:4px;background:var(--grad);border-radius:2px;margin-top:14px}
 
-/* =====================================================
-   BUTTONS
-===================================================== */
+/* Buttons */
 .btn{
   display:inline-flex;align-items:center;gap:8px;
   padding:13px 30px;font-size:.95rem;font-weight:700;
-  border-radius:32px;border:none;transition:.4s var(--ease);cursor:pointer;
+  border-radius:32px;border:none;cursor:pointer;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .35s var(--ease),color .35s var(--ease),filter .35s var(--ease);
 }
 .btn-pri{background:var(--grad);color:#fff;box-shadow:0 6px 20px var(--vg)}
-.btn-pri:hover{filter:brightness(1.12);transform:translateY(-3px);box-shadow:0 10px 30px var(--vg)}
+.btn-pri:hover{filter:brightness(1.12);transform:translate3d(0,-3px,0);box-shadow:0 10px 30px var(--vg)}
 .btn-sec{background:var(--glass);color:var(--t1);border:1px solid var(--border);backdrop-filter:blur(12px)}
-.btn-sec:hover{background:var(--t1);color:var(--bg0);transform:translateY(-3px)}
+.btn-sec:hover{background:var(--t1);color:var(--bg0);transform:translate3d(0,-3px,0)}
 .btn-dl{
   background:transparent;color:var(--mn);
   border:2px solid var(--mn);padding:13px 30px;
   font-size:.95rem;font-weight:700;border-radius:32px;
   display:inline-flex;align-items:center;gap:10px;
-  transition:.4s var(--ease);cursor:pointer;
+  cursor:pointer;
+  transition:transform .45s var(--ease),box-shadow .45s var(--ease),background .35s var(--ease),color .35s var(--ease);
 }
-.btn-dl:hover{background:var(--mn);color:#fff;transform:translateY(-3px);box-shadow:0 10px 30px var(--mng)}
+.btn-dl:hover{background:var(--mn);color:#fff;transform:translate3d(0,-3px,0);box-shadow:0 10px 30px var(--mng)}
 
-/* =====================================================
-   ABOUT
-===================================================== */
+/* About & work experience */
 .about-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:28px}
 .about-info,.about-tl{padding:40px}
 .about-p{font-size:1.05rem;color:var(--t2);margin-bottom:20px}
@@ -215,11 +232,9 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .tl-co{font-size:1.08rem;font-weight:700;margin-bottom:6px}
 .tl-desc{font-size:.9rem;color:var(--t2);line-height:1.6}
 
-/* =====================================================
-   SKILLS
-===================================================== */
-.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px}
-.skill-card{padding:36px}
+/* Skills */
+.skills-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+.skill-card{padding:36px;transition:background .35s var(--ease),border-color .35s var(--ease),box-shadow .5s var(--ease);will-change:transform}
 .sk-head{display:flex;align-items:center;gap:16px;margin-bottom:28px}
 .sk-ico{width:50px;height:50px;border-radius:14px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .ic-cy{background:var(--cyg);color:var(--cy)}
@@ -227,78 +242,96 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .ic-co{background:var(--cog);color:var(--co)}
 .sk-head h3{font-family:'Space Grotesk',sans-serif;font-size:1.3rem;font-weight:700}
 .sk-list{list-style:none;display:flex;flex-direction:column;gap:20px}
-.sk-ih{display:flex;justify-content:space-between;font-size:.9rem;font-weight:600;margin-bottom:8px}
-.sk-pct{color:var(--t3)}
+.sk-ih{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:.9rem;font-weight:600;margin-bottom:8px}
 .sk-bg{width:100%;height:6px;background:var(--border);border-radius:4px;overflow:hidden}
-.sk-fill{height:100%;border-radius:4px;background:var(--grad);width:0%;transition:width 1.6s var(--ease)}
+.sk-fill{height:100%;width:100%;border-radius:4px;background:var(--grad);transform-origin:left center;transform:scaleX(0);will-change:transform;transition:transform 1.35s var(--ease)}
 .skill-card:nth-child(2) .sk-fill{background:linear-gradient(90deg,var(--v),var(--co))}
 .skill-card:nth-child(3) .sk-fill{background:linear-gradient(90deg,var(--co),var(--am))}
 
-/* =====================================================
-   PROJECTS
-===================================================== */
-.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:28px}
+/* Projects */
+.proj-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:28px}
 .proj-card{display:flex;flex-direction:column;overflow:hidden}
-.proj-thumb{height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;transition:.45s var(--ease)}
+.proj-thumb{position:relative;height:200px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid var(--border);transition:transform .55s var(--ease)}
 .pc1{background:linear-gradient(135deg,var(--vg),var(--cyg));color:var(--v)}
 .pc2{background:linear-gradient(135deg,var(--cyg),var(--mng));color:var(--cy)}
 .pc3{background:linear-gradient(135deg,var(--cog),var(--amg));color:var(--co)}
-.proj-thumb svg{transition:.45s var(--ease)}
-.proj-card:hover .proj-thumb svg{transform:scale(1.2) rotate(6deg)}
+.pc4{background:linear-gradient(135deg,var(--mng),var(--vg));color:var(--mn)}
+.pc5{background:linear-gradient(135deg,var(--vg),var(--cog));color:var(--v)}
+.proj-thumb svg{width:100%;height:100%;display:block;will-change:transform;transition:transform .65s var(--ease)}
+.proj-card:hover .proj-thumb svg{transform:scale(1.05)}
 .proj-info{padding:26px;display:flex;flex-direction:column;flex-grow:1}
 .proj-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
 .proj-tag{font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:12px;background:var(--border);color:var(--t2)}
 .proj-info h3{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;margin-bottom:10px}
 .proj-desc{font-size:.9rem;color:var(--t2);margin-bottom:22px;flex-grow:1;line-height:1.65}
 .proj-links{display:flex;align-items:center;justify-content:space-between;margin-top:auto}
-.gh-link{color:var(--t2);transition:.2s var(--fast);display:flex}
+.gh-link{color:var(--t2);transition:.2s var(--ease);display:flex}
 .gh-link:hover{color:var(--v);transform:scale(1.12)}
-.more-btn{display:inline-flex;align-items:center;gap:6px;color:var(--v);font-weight:700;font-size:.88rem;transition:.2s var(--fast)}
+.more-btn{display:inline-flex;align-items:center;gap:6px;color:var(--v);font-weight:700;font-size:.88rem;transition:.2s var(--ease)}
 .more-btn svg{transition:transform .2s ease}
 .more-btn:hover svg{transform:translateX(5px)}
 
-/* =====================================================
-   CERTIFICATIONS
-===================================================== */
-.certs-wrap{position:relative;max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:40px}
-.cert-line{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:2px;background:var(--border)}
-.cert-card{width:44%;padding:24px 28px;position:relative}
-.cert-l{align-self:flex-start}.cert-r{align-self:flex-end}
-.cert-card::after{content:'';position:absolute;width:14px;height:14px;border-radius:50%;background:var(--bg0);border:3px solid var(--mn);top:50%;transform:translateY(-50%)}
-.cert-l::after{right:-13%}.cert-r::after{left:-13%}
-.cert-badge{display:inline-block;padding:4px 10px;border-radius:10px;background:var(--mng);color:var(--mn);font-size:.7rem;font-weight:800;text-transform:uppercase;margin-bottom:10px;letter-spacing:1px}
-.cert-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.08rem;font-weight:700;margin-bottom:6px}
-.cert-meta{font-size:.82rem;color:var(--t2)}
+/* Certifications semicircular dial */
+.cert-dial-wrap{position:relative;max-width:980px;margin:0 auto;user-select:none}
+.cert-dial-stage{
+  position:relative;height:410px;overflow:hidden;
+  cursor:grab;touch-action:pan-y;
+}
+.cert-dial-stage.dragging{cursor:grabbing}
+.cert-arc-svg{
+  position:absolute;left:50%;bottom:0;transform:translateX(-50%);
+  width:min(780px,96%);height:auto;pointer-events:none;z-index:0;opacity:.85;
+}
+.cert-horizon{
+  position:absolute;left:4%;right:4%;bottom:0;height:1px;z-index:2;pointer-events:none;
+  background:linear-gradient(90deg,transparent 0%,var(--border) 18%,var(--v) 50%,var(--border) 82%,transparent 100%);
+  opacity:.75;
+}
+.cert-cards{position:relative;width:100%;height:100%;z-index:3}
+.cert-card{
+  position:absolute;left:50%;top:54px;width:276px;margin-left:-138px;
+  padding:26px 24px;transform-origin:center center;backface-visibility:hidden;
+  will-change:transform,filter,opacity;
+  transition:background .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);
+  cursor:pointer;
+}
+.cert-card:hover{transform:none}
+.cert-card.is-front{
+  cursor:default;background:var(--glass-h);
+  border-color:rgba(124,58,237,.48);
+  box-shadow:0 20px 54px var(--shadow),0 0 34px var(--vg);
+}
+.cert-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.cert-badge{display:inline-block;padding:4px 11px;border-radius:10px;background:var(--mng);color:var(--mn);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+.cert-num{font-family:'Space Grotesk',sans-serif;font-size:.78rem;font-weight:700;color:var(--t3);letter-spacing:1px}
+.cert-card h3{font-family:'Space Grotesk',sans-serif;font-size:1.12rem;font-weight:700;margin-bottom:8px;line-height:1.35}
+.cert-meta{font-size:.84rem;color:var(--t2)}
 
-/* =====================================================
-   CONTACT
-===================================================== */
-.contact-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:48px}
-.contact-cards{display:flex;flex-direction:column;gap:18px}
-.c-card{display:flex;align-items:center;gap:18px;padding:22px 26px}
+/* Contact section */
+.contact-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:40px;align-items:stretch}
+.contact-cards{display:flex;flex-direction:column;justify-content:space-between;gap:18px;min-width:0}
+.c-card{display:flex;align-items:center;gap:18px;padding:24px 26px;flex:1;min-width:0}
 .c-ico{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:var(--border);flex-shrink:0}
-.gv{color:var(--v);box-shadow:0 0 16px var(--vg)}.gc{color:var(--co);box-shadow:0 0 16px var(--cog)}
+.gv{color:var(--v);box-shadow:0 0 16px var(--vg)}
+.gcy{color:var(--cy);box-shadow:0 0 16px var(--cyg)}
+.gmn{color:var(--mn);box-shadow:0 0 16px var(--mng)}
+.c-text{min-width:0}
 .c-text h4{font-size:1rem;font-weight:700;margin-bottom:4px}
-.c-text span{font-size:.88rem;color:var(--t2)}
-.socials{display:flex;gap:12px;margin-top:8px}
-.soc{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--t1);transition:.4s var(--ease)}
-.soc:hover{color:#fff;background:var(--v);transform:scale(1.12);box-shadow:0 6px 20px var(--vg)}
-.contact-form{padding:36px;display:flex;flex-direction:column;gap:22px}
-.form-title{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:8px}
+.c-text span{display:block;font-size:.88rem;color:var(--t2);overflow-wrap:anywhere}
+.contact-form{padding:36px;display:flex;flex-direction:column;gap:22px;min-width:0}
+.form-title{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:4px}
 .form-g{position:relative;width:100%}
 .form-i{width:100%;padding:16px;background:transparent;border:1px solid var(--border);border-radius:14px;color:var(--t1);font-family:'Plus Jakarta Sans',sans-serif;font-size:.95rem;outline:none;transition:.4s var(--ease)}
 .form-i:focus{border-color:var(--v);box-shadow:0 0 0 3px var(--vg)}
 .form-l{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:.95rem;pointer-events:none;transition:.4s var(--ease)}
 textarea.form-i{resize:none}
 textarea.form-i~.form-l{top:22px}
-.form-i:focus~.form-l,.form-i:not(:placeholder-shown)~.form-l{top:0;left:12px;font-size:.7rem;font-weight:700;color:var(--v);background:var(--bg0);padding:0 5px;transform:translateY(-50%)}
+.form-i:focus~.form-l,.form-i:not(:placeholder-shown)~.form-l{top:0;left:12px;font-size:.7rem;font-weight:700;color:var(--v);background:var(--bg1);border-radius:4px;padding:0 6px;transform:translateY(-50%)}
 .btn-submit{align-self:flex-start}
 .f-status{font-size:.9rem;font-weight:600;min-height:1.4em}
 .f-ok{color:var(--mn)}.f-err{color:var(--co)}
 
-/* =====================================================
-   DOWNLOAD CV SECTION
-===================================================== */
+/* Resume download banner */
 .dl-section{
   background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.08));
   border:1px solid rgba(124,58,237,.2);
@@ -324,66 +357,51 @@ textarea.form-i~.form-l{top:22px}
 .dl-text p{color:var(--t2);font-size:1rem;max-width:400px;line-height:1.7}
 .dl-buttons{display:flex;gap:16px;flex-wrap:wrap;flex-shrink:0}
 
-/* =====================================================
-   FOOTER
-===================================================== */
+/* Footer */
 .footer{
   text-align:center;padding:48px 40px 120px;
   color:var(--t3);font-size:.85rem;
 }
 .footer a{color:var(--v)}
 
-/* =====================================================
-   BOTTOM NAV
-===================================================== */
+/* Floating bottom navbar */
 #nav{
   position:fixed;bottom:26px;left:50%;
   transform:translateX(-50%);
   z-index:999;
 }
 #nav-pill{
-  position:relative;display:flex;align-items:center;justify-content:center;gap:4px;
+  position:relative;display:flex;align-items:center;justify-content:center;gap:2px;
   background:var(--glass);backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
   border:1px solid var(--border);box-shadow:0 14px 44px var(--shadow);
-  width:64px;height:64px;border-radius:32px;padding:0;overflow:hidden;cursor:pointer;
-  transition:width .65s var(--ease),height .65s var(--ease),border-radius .65s var(--ease),padding .65s var(--ease),gap .65s var(--ease);
+  width:fit-content;max-width:92vw;height:58px;border-radius:32px;padding:6px 14px;overflow:hidden;
 }
-/* Collapsed logo — unique data-node SVG */
-#nav-dot{
-  position:absolute;inset:0;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;z-index:10;
-  opacity:1;transition:opacity .28s ease;pointer-events:none;
-}
-.dot-icon{color:var(--v)}
-.dot-pulse{width:4px;height:4px;background:var(--cy);border-radius:50%;margin-top:3px;box-shadow:0 0 8px var(--cy)}
-/* Nav items */
 .ni{
   display:flex;flex-direction:column;align-items:center;justify-content:center;
-  padding:8px 14px;border-radius:28px;text-decoration:none;color:var(--t2);
+  padding:4px 12px;border-radius:26px;text-decoration:none;color:var(--t2);
   position:relative;z-index:2;white-space:nowrap;
-  opacity:0;pointer-events:none;transform:scale(.8);
-  transition:color .3s,opacity .35s,transform .45s var(--ease);
+  transition:color .3s var(--ease),transform .35s var(--ease);
 }
 button.ni{background:transparent;border:none;font-size:inherit}
-.ni-ico{width:22px;height:22px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;transition:transform .3s var(--ease)}
-.ni-lbl{font-size:.7rem;font-weight:700;opacity:.6;transition:opacity .3s}
-.ni:hover{color:var(--t1)}.ni:hover .ni-ico{transform:translateY(-3px)}
-.ni.act{color:var(--v)}.ni.act .ni-ico{transform:translateY(-4px)}.ni.act .ni-lbl{opacity:1}
-/* Active bubble */
+.ni-ico{width:20px;height:20px;display:flex;align-items:center;justify-content:center;margin-bottom:2px;transition:transform .3s var(--ease)}
+.ni-ico svg{display:block;flex-shrink:0}
+.ni-lbl{font-size:.68rem;font-weight:700;opacity:.65;line-height:1.1;transition:opacity .3s}
+.ni:hover{color:var(--t1)}.ni:hover .ni-ico{transform:translateY(-2px)}
+.ni.act{color:var(--v)}.ni.act .ni-ico{transform:translateY(-2px)}.ni.act .ni-lbl{opacity:1}
+.light #themeBtn .ico-moon{display:none}
+#root:not(.light) #themeBtn .ico-sun{display:none}
+
+/* Active section pill highlight */
 #bub{
-  position:absolute;top:8px;bottom:8px;left:0;width:70px;
-  background:var(--vg);border:1px solid var(--vg);border-radius:28px;
-  z-index:1;pointer-events:none;opacity:0;
-  transition:transform .45s var(--ease),width .45s var(--ease),opacity .3s;
+  position:absolute;top:6px;bottom:6px;left:0;width:70px;
+  background:var(--vg);border:1px solid var(--vg);border-radius:24px;
+  z-index:1;pointer-events:none;will-change:transform,width;
+  transition:transform .5s var(--ease),width .5s var(--ease);
 }
-/* Expanded */
-#nav.exp #nav-pill{width:min(720px,92vw);height:70px;border-radius:42px;padding:8px 18px;cursor:default;gap:4px}
-#nav.exp #nav-dot{opacity:0;pointer-events:none}
-#nav.exp .ni{opacity:1;pointer-events:auto;transform:scale(1)}
-#nav.exp #bub{opacity:1}
-/* Theme popup */
+
+/* Theme switcher popover */
 #theme-menu{
-  position:absolute;bottom:calc(100% + 14px);right:20px;width:170px;
+  position:absolute;bottom:calc(100% + 14px);right:14px;width:170px;
   background:var(--glass);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
   border:1px solid var(--border);border-radius:14px;padding:6px;
   box-shadow:0 12px 32px var(--shadow);z-index:300;
@@ -391,52 +409,73 @@ button.ni{background:transparent;border:none;font-size:inherit}
 }
 #theme-menu.show{display:flex;animation:mpop .22s var(--ease) forwards}
 @keyframes mpop{from{opacity:0;transform:scale(.88) translateY(8px)}to{opacity:1;transform:scale(1) translateY(0)}}
-.t-opt{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;border:none;background:transparent;color:var(--t2);font-size:.84rem;font-weight:600;text-align:left;cursor:pointer;transition:.2s var(--fast);width:100%}
+.t-opt{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;border:none;background:transparent;color:var(--t2);font-size:.84rem;font-weight:600;text-align:left;cursor:pointer;transition:.2s var(--ease);width:100%}
 .t-opt:hover{background:rgba(128,128,255,.08);color:var(--t1)}
 .t-opt.on{background:var(--vg);color:var(--v);font-weight:700}
 
-/* =====================================================
-   SCROLL REVEAL
-===================================================== */
-.sr{opacity:0;transform:translateY(36px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
-.sr.vis{opacity:1;transform:translateY(0)}
-.fi{animation:fiu .8s var(--ease) both}
-.fi:nth-child(1){animation-delay:.1s}.fi:nth-child(2){animation-delay:.25s}
-.fi:nth-child(3){animation-delay:.4s}.fi:nth-child(4){animation-delay:.55s}
-@keyframes fiu{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+/* Scroll reveal */
+.sr{opacity:0;transform:translate3d(0,28px,0);will-change:opacity,transform;transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.sr.vis{opacity:1;transform:translate3d(0,0,0)}
+.fi{animation:fiu .9s var(--ease) both}
+.fi:nth-child(1){animation-delay:.08s}.fi:nth-child(2){animation-delay:.22s}
+.fi:nth-child(3){animation-delay:.36s}.fi:nth-child(4){animation-delay:.5s}
+@keyframes fiu{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:translate3d(0,0,0)}}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 
-/* =====================================================
-   RESPONSIVE
-===================================================== */
+/* Responsive breakpoints */
 @media(max-width:1024px){
   .hero-title{font-size:3.2rem}
-  .about-grid{grid-template-columns:1fr}
-  .contact-grid{grid-template-columns:1fr}
-  .dl-section{flex-direction:column}
+  .hero-grid{gap:32px}
+  .about-grid,.contact-grid{grid-template-columns:1fr}
+  .contact-grid{gap:28px}
+  .dl-section{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:860px){
+  #hero-wrap{height:auto;min-height:100vh}
+  .hero{height:auto;min-height:100vh;padding:40px 24px 96px;align-items:center}
+  .hero-grid{flex-direction:column-reverse;gap:18px;text-align:center}
+  .hero-copy{flex:0 1 auto}
+  .hero-sub{margin:0 auto 10px}
+  .hero-desc{margin:0 auto 24px}
+  .hero-ctas{justify-content:center}
+  .hero-photo-wrap{flex:0 0 auto;width:clamp(210px,54vw,290px)}
+  .scroll-hint{display:none}
 }
 @media(max-width:768px){
-  .hero{padding:120px 24px 70px}
   .wrap{padding:0 24px}
   .stack-card{padding:60px 0 40px}
   .hero-title{font-size:2.6rem}
   .greet{font-size:1.4rem}
   .sec-title{font-size:1.9rem}
-  .cert-line{left:18px}
-  .cert-card{width:100%;align-self:flex-start;padding-left:40px}
-  .cert-card::after,.cert-l::after,.cert-r::after{left:11px;right:auto}
+  .cert-dial-stage{height:340px}
+  .cert-card{top:46px;width:220px;margin-left:-110px;padding:20px 18px}
+  .cert-card h3{font-size:1rem}
   .about-info,.about-tl,.skill-card,.contact-form{padding:24px}
-  #nav.exp #nav-pill{width:min(95vw,420px);height:58px;padding:6px 10px;border-radius:34px}
-  .ni{padding:6px 10px}.ni-lbl{display:none}
+  #nav-pill{max-width:94vw;height:52px;padding:6px 10px;border-radius:28px;gap:2px}
+  .ni{padding:6px 10px}.ni-ico{margin-bottom:0}.ni-lbl{display:none}
+  #theme-menu{right:0}
   .dl-section{padding:36px 24px}
   .dl-text h2{font-size:1.5rem}
 }
 @media(max-width:480px){
+  .wrap{padding:0 18px}
+  .hero{padding:34px 18px 104px}
   .hero-ctas{flex-direction:column}
   .btn{width:100%;justify-content:center}
-  .metrics{grid-template-columns:1fr 1fr;gap:14px}
+  .metrics{gap:12px}
+  .met-n{font-size:1.75rem}
+  .proj-thumb{height:175px}
+  .cert-dial-stage{height:305px}
+  .cert-card{top:36px;width:204px;margin-left:-102px;padding:18px 16px}
+  .c-card{padding:18px 20px}
   .dl-buttons{flex-direction:column;width:100%}
   .dl-buttons .btn,.dl-buttons .btn-dl{width:100%;justify-content:center}
-  #nav.exp #nav-pill{width:98vw;padding:4px 8px}
+  #nav{bottom:16px}
+  #nav-pill{max-width:96vw;padding:5px 8px}
+  .ni{padding:5px 8px}
 }
 </style>
 </head>
@@ -449,22 +488,118 @@ button.ni{background:transparent;border:none;font-size:inherit}
   <div class="blob b3" id="b3"></div>
 </div>
 
-<!-- ═══════════════════════════════════════════
-     HERO — stays sticky behind other sections
-════════════════════════════════════════════ -->
+<!-- Sticky hero section -->
 <div id="hero-wrap">
   <section id="hero" class="hero">
-    <h1 class="hero-title fi">
-      <span class="greet">Hello, I'm</span>
-      <span class="hero-name">Ansool Sharma</span>
-    </h1>
-    <p class="hero-sub fi">Transforming raw datasets into actionable intelligence — specialised in Python, data analytics, and data-driven decision making.</p>
-    <div class="hero-ctas fi">
-      <a href="#about" class="btn btn-pri">
-        <span>Explore My Work</span>
-        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="9" x2="19" y2="9"/><polyline points="12 2 19 9 12 16"/></svg>
-      </a>
-      <a href="#contact" class="btn btn-sec"><span>Let's Connect</span></a>
+    <div class="hero-doodles" id="heroDoodles" aria-hidden="true">
+      <!-- AI Neural Network Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18 46 C26 30, 36 24, 52 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4"/>
+        <path d="M18 46 C32 48, 44 50, 60 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M52 20 C56 28, 58 34, 60 40" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M24 22 C36 20, 44 20, 52 20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4"/>
+        <circle cx="18" cy="46" r="5.5" fill="var(--bg0)" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="52" cy="20" r="6" fill="var(--bg0)" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="60" cy="40" r="4.8" fill="var(--bg0)" stroke="currentColor" stroke-width="2.2"/>
+        <circle cx="24" cy="22" r="4.2" fill="var(--bg0)" stroke="currentColor" stroke-width="2"/>
+        <path d="M36 58 L38 64 L44 66 L38 68 L36 74 L34 68 L28 66 L34 64 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+
+      <!-- AI Bot / Chip Sparkle Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M40 12 L40 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="40" cy="10" r="3" stroke="currentColor" stroke-width="2"/>
+        <rect x="20" y="22" width="40" height="32" rx="11" fill="var(--bg0)" fill-opacity=".4" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M15 35 L20 35 M60 35 L65 35 M15 43 L20 43 M60 43 L65 43" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="33" cy="36" r="3" fill="currentColor"/>
+        <circle cx="47" cy="36" r="3" fill="currentColor"/>
+        <path d="M32 45 Q40 50 48 45" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M62 12 L63.5 16.5 L68 18 L63.5 19.5 L62 24 L60.5 19.5 L56 18 L60.5 16.5 Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+      </svg>
+
+      <!-- ML Curve & Data Points Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M14 58 L14 18 M14 58 L64 58" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M18 52 C28 50, 32 30, 44 32 C52 33, 56 20, 64 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="23" cy="44" r="2.6" fill="currentColor"/>
+        <circle cx="34" cy="36" r="2.6" fill="currentColor"/>
+        <circle cx="46" cy="24" r="2.6" fill="currentColor"/>
+        <circle cx="57" cy="26" r="2.6" fill="currentColor"/>
+        <path d="M48 44 Q55 40 60 46" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="2 3"/>
+      </svg>
+
+      <!-- AI Sparkles & Orbit Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <ellipse cx="40" cy="40" rx="26" ry="11" transform="rotate(-28 40 40)" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4"/>
+        <ellipse cx="40" cy="40" rx="26" ry="11" transform="rotate(28 40 40)" stroke="currentColor" stroke-width="1.8"/>
+        <path d="M40 24 L42.8 35.2 L54 38 L42.8 40.8 L40 52 L37.2 40.8 L26 38 L37.2 35.2 Z" fill="var(--bg0)" fill-opacity=".4" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="62" cy="20" r="2.5" fill="currentColor"/>
+        <circle cx="18" cy="58" r="2.5" fill="currentColor"/>
+      </svg>
+
+      <!-- AI Brain Circuit Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M38 18 C27 18, 20 26, 21 35 C17 39, 18 48, 24 52 C24 58, 31 62, 38 60 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M42 18 C53 18, 60 26, 59 35 C63 39, 62 48, 56 52 C56 58, 49 62, 42 60 Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M27 32 Q32 35 32 42 M53 32 Q48 35 48 42 M28 48 L35 48 M45 48 L52 48" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="27" cy="32" r="2.4" fill="currentColor"/>
+        <circle cx="53" cy="32" r="2.4" fill="currentColor"/>
+        <circle cx="35" cy="48" r="2.2" fill="currentColor"/>
+        <circle cx="45" cy="48" r="2.2" fill="currentColor"/>
+      </svg>
+
+      <!-- Code Brackets & AI Prompt Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="14" y="20" width="52" height="40" rx="10" stroke="currentColor" stroke-width="2" stroke-dasharray="5 3"/>
+        <path d="M26 34 L34 40 L26 46" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M39 46 L52 46" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M58 12 L59.5 16 L63.5 17.5 L59.5 19 L58 23 L56.5 19 L52.5 17.5 L56.5 16 Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+      </svg>
+
+      <!-- Decision Tree / ML Flow Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="40" cy="18" r="5.5" stroke="currentColor" stroke-width="2"/>
+        <path d="M36 22 L24 38 M44 22 L56 38 M22 48 L16 60 M26 48 L34 60 M56 48 L56 60" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <circle cx="23" cy="43" r="4.8" stroke="currentColor" stroke-width="2"/>
+        <circle cx="57" cy="43" r="4.8" stroke="currentColor" stroke-width="2"/>
+        <rect x="11" y="60" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+        <rect x="30" y="60" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+        <rect x="51.5" y="60" width="9" height="9" rx="2.5" stroke="currentColor" stroke-width="1.8"/>
+      </svg>
+
+      <!-- Tensor Matrix Doodle -->
+      <svg class="ai-doodle" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22 18 L15 18 L15 62 L22 62 M58 18 L65 18 L65 62 L58 62" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="28" cy="28" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="40" cy="28" r="3.2" fill="currentColor"/>
+        <circle cx="52" cy="28" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="28" cy="40" r="3.2" fill="currentColor"/>
+        <circle cx="40" cy="40" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="52" cy="40" r="3.2" fill="currentColor"/>
+        <circle cx="28" cy="52" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="40" cy="52" r="3.2" stroke="currentColor" stroke-width="1.8"/>
+        <circle cx="52" cy="52" r="3.2" fill="currentColor"/>
+      </svg>
+    </div>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <h1 class="hero-title fi">
+          <span class="greet">Hello, I'm</span>
+          <span class="hero-name">Ansool Sharma</span>
+        </h1>
+        <p class="hero-sub fi">Building intelligent solutions through data, AI, and machine learning.</p>
+        <p class="hero-desc fi">I specialize in Python, data analytics, and machine learning, with a passion for transforming complex datasets into meaningful insights and developing AI-driven solutions to real-world problems. Constantly learning, experimenting, and building at the intersection of data and artificial intelligence.</p>
+        <div class="hero-ctas fi">
+          <a href="#about" class="btn btn-pri">
+            <span>Explore My Work</span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="9" x2="19" y2="9"/><polyline points="12 2 19 9 12 16"/></svg>
+          </a>
+          <a href="#contact" class="btn btn-sec"><span>Let's Connect</span></a>
+        </div>
+      </div>
+      <div class="hero-photo-wrap fi">
+        <img src="Docs/Photo-nobg.png?v=2" width="560" height="560" alt="Ansool Sharma" class="hero-photo">
+      </div>
     </div>
     <div class="scroll-hint">
       <div class="mouse"><span class="wheel"></span></div>
@@ -473,9 +608,7 @@ button.ni{background:transparent;border:none;font-size:inherit}
   </section>
 </div>
 
-<!-- ═══════════════════════════════════════════
-     STACKED CARD SECTIONS (slide over hero)
-════════════════════════════════════════════ -->
+<!-- Stacked content cards -->
 <div class="stack-outer">
 
   <!-- ABOUT -->
@@ -488,10 +621,10 @@ button.ni{background:transparent;border:none;font-size:inherit}
       </div>
       <div class="about-grid sr">
         <div class="card about-info">
-          <p class="about-p">I am a detail-oriented <strong>B-Tech Computer Science (AI &amp; ML) student</strong> at Dronacharya College of Engineering, Gurugram, graduating in May 2026. My passion lies at the intersection of data modelling, statistics, and building responsive frontend interfaces.</p>
+          <p class="about-p">I am a detail-oriented <strong>B-Tech Computer Science (AI &amp; ML) graduate</strong> from Dronacharya College of Engineering, Gurugram (May 2026). My passion lies at the intersection of data modelling, statistics, and building responsive frontend interfaces.</p>
           <p class="about-p">With hands-on internship experience spanning backend dataset pre-processing to full-fledged responsive layouts, I enjoy extracting stories from messy numbers and designing systems that scale.</p>
           <div class="metrics">
-            <div class="met"><span class="met-n">7.8</span><span class="met-l">CGPA</span></div>
+            <div class="met"><span class="met-n">8.4</span><span class="met-l">CGPA</span></div>
             <div class="met"><span class="met-n">2+</span><span class="met-l">Internships</span></div>
             <div class="met"><span class="met-n">5+</span><span class="met-l">Key Certs</span></div>
           </div>
@@ -538,20 +671,21 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <h3>Programming &amp; Query</h3>
           </div>
           <ul class="sk-list">
-            <li><div class="sk-ih"><span>SQL (MySQL, Oracle)</span><span class="sk-pct">90%</span></div><div class="sk-bg"><div class="sk-fill" data-w="90"></div></div></li>
-            <li><div class="sk-ih"><span>Python</span><span class="sk-pct">85%</span></div><div class="sk-bg"><div class="sk-fill" data-w="85"></div></div></li>
-            <li><div class="sk-ih"><span>HTML5 / CSS3 / JavaScript</span><span class="sk-pct">80%</span></div><div class="sk-bg"><div class="sk-fill" data-w="80"></div></div></li>
+            <li><div class="sk-ih"><span>SQL (MySQL, Oracle)</span></div><div class="sk-bg"><div class="sk-fill" data-w="75"></div></div></li>
+            <li><div class="sk-ih"><span>Python</span></div><div class="sk-bg"><div class="sk-fill" data-w="72"></div></div></li>
+            <li><div class="sk-ih"><span>HTML5 / CSS3 / JavaScript</span></div><div class="sk-bg"><div class="sk-fill" data-w="68"></div></div></li>
           </ul>
         </div>
         <div class="card skill-card">
           <div class="sk-head">
             <div class="sk-ico ic-v"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="18" y1="20" y2="10"/><line x1="12" x2="12" y1="20" y2="4"/><line x1="6" x2="6" y1="20" y2="14"/></svg></div>
-            <h3>Data Analytics</h3>
+            <h3>Data Analytics &amp; ML</h3>
           </div>
           <ul class="sk-list">
-            <li><div class="sk-ih"><span>Exploratory Data Analysis</span><span class="sk-pct">95%</span></div><div class="sk-bg"><div class="sk-fill" data-w="95"></div></div></li>
-            <li><div class="sk-ih"><span>Data Cleaning &amp; Preprocessing</span><span class="sk-pct">90%</span></div><div class="sk-bg"><div class="sk-fill" data-w="90"></div></div></li>
-            <li><div class="sk-ih"><span>Statistical Analysis</span><span class="sk-pct">80%</span></div><div class="sk-bg"><div class="sk-fill" data-w="80"></div></div></li>
+            <li><div class="sk-ih"><span>Exploratory Data Analysis</span></div><div class="sk-bg"><div class="sk-fill" data-w="78"></div></div></li>
+            <li><div class="sk-ih"><span>Data Cleaning &amp; Preprocessing</span></div><div class="sk-bg"><div class="sk-fill" data-w="74"></div></div></li>
+            <li><div class="sk-ih"><span>Statistical Analysis</span></div><div class="sk-bg"><div class="sk-fill" data-w="68"></div></div></li>
+            <li><div class="sk-ih"><span>ML Models</span></div><div class="sk-bg"><div class="sk-fill" data-w="45"></div></div></li>
           </ul>
         </div>
         <div class="card skill-card">
@@ -560,9 +694,11 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <h3>Libraries &amp; Tools</h3>
           </div>
           <ul class="sk-list">
-            <li><div class="sk-ih"><span>Power BI &amp; Excel</span><span class="sk-pct">85%</span></div><div class="sk-bg"><div class="sk-fill" data-w="85"></div></div></li>
-            <li><div class="sk-ih"><span>Pandas, NumPy, Matplotlib</span><span class="sk-pct">90%</span></div><div class="sk-bg"><div class="sk-fill" data-w="90"></div></div></li>
-            <li><div class="sk-ih"><span>Git, GitHub &amp; Streamlit</span><span class="sk-pct">85%</span></div><div class="sk-bg"><div class="sk-fill" data-w="85"></div></div></li>
+            <li><div class="sk-ih"><span>Power BI &amp; Excel</span></div><div class="sk-bg"><div class="sk-fill" data-w="72"></div></div></li>
+            <li><div class="sk-ih"><span>Pandas, NumPy, Matplotlib</span></div><div class="sk-bg"><div class="sk-fill" data-w="75"></div></div></li>
+            <li><div class="sk-ih"><span>Git, GitHub &amp; Streamlit</span></div><div class="sk-bg"><div class="sk-fill" data-w="70"></div></div></li>
+            <li><div class="sk-ih"><span>AI Tools &amp; Prompting</span></div><div class="sk-bg"><div class="sk-fill" data-w="78"></div></div></li>
+            <li><div class="sk-ih"><span>Scikit-learn</span></div><div class="sk-bg"><div class="sk-fill" data-w="40"></div></div></li>
           </ul>
         </div>
       </div>
@@ -580,7 +716,48 @@ button.ni{background:transparent;border:none;font-size:inherit}
       <div class="proj-grid sr">
         <div class="card proj-card">
           <div class="proj-thumb pc1">
-            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2.5 17a24 24 0 0 1 0-10 2 2 0 0 1 1.4-1.4 50 50 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24 24 0 0 1 0 10 2 2 0 0 1-1.4 1.4 50 50 0 0 1-16.2 0A2 2 0 0 1 2.5 17Z"/><polygon points="10 15 15 12 10 9 10 15"/></svg>
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="ytArea" x1="0" y1="60" x2="0" y2="185" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7c3aed" stop-opacity="0.42"/>
+                  <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="ytStroke" x1="28" y1="150" x2="372" y2="60" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#7c3aed"/>
+                  <stop offset="100%" stop-color="#06b6d4"/>
+                </linearGradient>
+              </defs>
+              <!-- Subtle analytics grid -->
+              <g stroke="currentColor" stroke-opacity="0.1" stroke-width="1">
+                <line x1="0" y1="45" x2="400" y2="45"/><line x1="0" y1="90" x2="400" y2="90"/>
+                <line x1="0" y1="135" x2="400" y2="135"/><line x1="0" y1="180" x2="400" y2="180"/>
+                <line x1="80" y1="0" x2="80" y2="210"/><line x1="160" y1="0" x2="160" y2="210"/>
+                <line x1="240" y1="0" x2="240" y2="210"/><line x1="320" y1="0" x2="320" y2="210"/>
+              </g>
+              <!-- Background bar columns -->
+              <g fill="#7c3aed" fill-opacity="0.22">
+                <rect x="44" y="136" width="20" height="44" rx="5"/>
+                <rect x="86" y="114" width="20" height="66" rx="5"/>
+                <rect x="128" y="124" width="20" height="56" rx="5"/>
+                <rect x="252" y="96" width="20" height="84" rx="5"/>
+                <rect x="294" y="76" width="20" height="104" rx="5"/>
+                <rect x="336" y="54" width="20" height="126" rx="5"/>
+              </g>
+              <!-- Trend curve + gradient fill -->
+              <path d="M24 166 C80 156, 118 118, 174 128 C230 138, 272 86, 372 48 L372 180 L24 180 Z" fill="url(#ytArea)"/>
+              <path d="M24 166 C80 156, 118 118, 174 128 C230 138, 272 86, 372 48" stroke="url(#ytStroke)" stroke-width="3" stroke-linecap="round"/>
+              <!-- Data points -->
+              <circle cx="96" cy="136" r="4.5" fill="#06b6d4" stroke="var(--bg0)" stroke-width="2"/>
+              <circle cx="304" cy="80" r="4.5" fill="#06b6d4" stroke="var(--bg0)" stroke-width="2"/>
+              <circle cx="372" cy="48" r="5" fill="#22c55e" stroke="var(--bg0)" stroke-width="2"/>
+              <!-- Center YouTube Play Hub -->
+              <rect x="150" y="68" width="100" height="68" rx="18" fill="var(--bg0)" fill-opacity="0.78" stroke="currentColor" stroke-opacity="0.45" stroke-width="2"/>
+              <polygon points="190,88 218,102 190,116" fill="currentColor"/>
+              <!-- Top HUD metric chip -->
+              <rect x="24" y="20" width="94" height="26" rx="13" fill="var(--bg0)" fill-opacity="0.72" stroke="#06b6d4" stroke-opacity="0.45" stroke-width="1.2"/>
+              <circle cx="38" cy="33" r="4" fill="#22c55e"/>
+              <text x="48" y="37" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="11" font-weight="700">40K+ EDA</text>
+            </svg>
           </div>
           <div class="proj-info">
             <div class="proj-tags"><span class="proj-tag">Python</span><span class="proj-tag">EDA</span><span class="proj-tag">Data Viz</span></div>
@@ -588,15 +765,37 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <p class="proj-desc">Analysed 40,000+ trending videos to study engagement patterns, view counts, and variables affecting video virality.</p>
             <div class="proj-links">
               <a href="https://github.com/sharmaansool/Youtube-Trending-Videos-Analysis-with-python" target="_blank" class="gh-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
               </a>
-              <a href="Project/project-youtube.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+              <a href="Project/project-youtube.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
             </div>
           </div>
         </div>
         <div class="card proj-card">
           <div class="proj-thumb pc2">
-            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21 3 6"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <!-- Stylized city road map -->
+              <g stroke="currentColor" stroke-opacity="0.16" stroke-width="2">
+                <path d="M-10 55 L410 35"/><path d="M-10 148 L410 165"/>
+                <path d="M75 -10 L105 220"/><path d="M210 -10 L185 220"/><path d="M325 -10 L345 220"/>
+              </g>
+              <!-- Safe rerouted navigation path -->
+              <path d="M46 164 C94 150, 108 82, 166 78 C222 74, 240 132, 304 114 C332 106, 350 72, 364 46" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="8 6"/>
+              <!-- Start & destination pins -->
+              <circle cx="46" cy="164" r="7" fill="#06b6d4" stroke="var(--bg0)" stroke-width="2.5"/>
+              <circle cx="364" cy="46" r="8" fill="#22c55e" stroke="var(--bg0)" stroke-width="2.5"/>
+              <!-- YOLOv8 Detection Bounding Box & Radar -->
+              <circle cx="204" cy="112" r="46" stroke="#06b6d4" stroke-opacity="0.26" stroke-width="1.5" stroke-dasharray="4 4"/>
+              <rect x="166" y="76" width="76" height="62" rx="10" fill="var(--bg0)" fill-opacity="0.65" stroke="#f97316" stroke-width="1.8" stroke-dasharray="6 4"/>
+              <!-- Corner reticle brackets -->
+              <path d="M162 90 L162 72 L180 72 M228 72 L246 72 L246 90 M162 124 L162 142 L180 142 M228 142 L246 142 L246 124" stroke="#06b6d4" stroke-width="2.5" stroke-linecap="round"/>
+              <!-- Hazard/depth pulse inside detection box -->
+              <ellipse cx="204" cy="112" rx="20" ry="10" fill="#f97316" fill-opacity="0.28" stroke="#f97316" stroke-width="1.8"/>
+              <path d="M204 88 L204 102" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+              <!-- YOLOv8 confidence tag -->
+              <rect x="166" y="48" width="96" height="22" rx="7" fill="#06b6d4" fill-opacity="0.9"/>
+              <text x="175" y="63" fill="#06080f" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="800">YOLOv8 · 96%</text>
+            </svg>
           </div>
           <div class="proj-info">
             <div class="proj-tags"><span class="proj-tag">YOLOv8</span><span class="proj-tag">AI Navigation</span><span class="proj-tag">APIs</span></div>
@@ -604,15 +803,39 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <p class="proj-desc">Real-time YOLOv8 ML pipeline to estimate pothole depths and distances, mapping safe traversal paths via routing APIs.</p>
             <div class="proj-links">
               <a href="https://github.com/sharmaansool/Pothole-Detection" target="_blank" class="gh-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
               </a>
-              <a href="Project/project-pothole.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+              <a href="Project/project-pothole.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
             </div>
           </div>
         </div>
         <div class="card proj-card">
           <div class="proj-thumb pc3">
-            <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="M19 16v6"/><path d="M22 19h-6"/></svg>
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <!-- Vision HUD concentric rings & scan grid -->
+              <circle cx="200" cy="105" r="82" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <circle cx="200" cy="105" r="58" stroke="#eab308" stroke-opacity="0.22" stroke-width="1.2"/>
+              <line x1="110" y1="105" x2="290" y2="105" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <!-- Camera viewfinder frame -->
+              <rect x="136" y="34" width="128" height="142" rx="16" fill="var(--bg0)" fill-opacity="0.6" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.4"/>
+              <path d="M128 58 L128 28 L158 28 M242 28 L272 28 L272 58 M128 152 L128 182 L158 182 M242 182 L272 182 L272 152" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
+              <!-- Face recognition silhouette & landmark mesh -->
+              <circle cx="200" cy="88" r="24" stroke="#eab308" stroke-width="2"/>
+              <path d="M164 152 C164 130, 236 130, 236 152" stroke="#eab308" stroke-width="2" stroke-linecap="round"/>
+              <!-- Facial landmark nodes -->
+              <path d="M190 83 L210 83 L200 94 Z" stroke="currentColor" stroke-width="1.3" stroke-opacity="0.8"/>
+              <circle cx="190" cy="83" r="2.5" fill="#22c55e"/>
+              <circle cx="210" cy="83" r="2.5" fill="#22c55e"/>
+              <circle cx="200" cy="94" r="2.5" fill="#eab308"/>
+              <circle cx="200" cy="103" r="2.2" fill="currentColor"/>
+              <!-- Live status badges -->
+              <rect x="24" y="24" width="84" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.72" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"/>
+              <circle cx="38" cy="36" r="4" fill="#f97316"/>
+              <text x="48" y="40" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700">CAM · 01</text>
+              <rect x="284" y="158" width="92" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.78" stroke="#22c55e" stroke-opacity="0.55" stroke-width="1.2"/>
+              <circle cx="298" cy="170" r="4" fill="#22c55e"/>
+              <text x="308" y="174" fill="#22c55e" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700">VERIFIED</text>
+            </svg>
           </div>
           <div class="proj-info">
             <div class="proj-tags"><span class="proj-tag">OpenCV</span><span class="proj-tag">Deep Learning</span><span class="proj-tag">Streamlit</span></div>
@@ -620,9 +843,85 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <p class="proj-desc">Facial recognition system with deep learning, event-triggered alerts, database log syncing, and a Streamlit admin dashboard.</p>
             <div class="proj-links">
               <a href="https://github.com/sharmaansool/Smart-Surveillance-System" target="_blank" class="gh-link">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
               </a>
-              <a href="Project/project-surveillance.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+              <a href="Project/project-surveillance.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="card proj-card">
+          <div class="proj-thumb pc4">
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <linearGradient id="finArea" x1="0" y1="80" x2="0" y2="188" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#22c55e" stop-opacity="0.38"/>
+                  <stop offset="100%" stop-color="#7c3aed" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- Grid -->
+              <g stroke="currentColor" stroke-opacity="0.1" stroke-width="1">
+                <line x1="0" y1="50" x2="400" y2="50"/><line x1="0" y1="100" x2="400" y2="100"/><line x1="0" y1="150" x2="400" y2="150"/>
+                <line x1="100" y1="0" x2="100" y2="210"/><line x1="200" y1="0" x2="200" y2="210"/><line x1="300" y1="0" x2="300" y2="210"/>
+              </g>
+              <!-- Savings trajectory -->
+              <path d="M22 174 C88 164, 134 136, 198 134 C264 132, 314 96, 376 62 L376 188 L22 188 Z" fill="url(#finArea)"/>
+              <path d="M22 174 C88 164, 134 136, 198 134 C264 132, 314 96, 376 62" stroke="#22c55e" stroke-width="3" stroke-linecap="round"/>
+              <!-- Center Financial Health Gauge Card -->
+              <rect x="136" y="42" width="128" height="126" rx="18" fill="var(--bg0)" fill-opacity="0.76" stroke="currentColor" stroke-opacity="0.38" stroke-width="1.6"/>
+              <path d="M164 120 A 38 38 0 1 1 236 120" stroke="var(--border)" stroke-width="7" stroke-linecap="round"/>
+              <path d="M164 120 A 38 38 0 1 1 230 88" stroke="#22c55e" stroke-width="7" stroke-linecap="round"/>
+              <text x="200" y="109" text-anchor="middle" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="20" font-weight="800">86</text>
+              <text x="200" y="125" text-anchor="middle" fill="var(--t2)" font-family="Space Grotesk, sans-serif" font-size="9" font-weight="700">HEALTH</text>
+              <!-- Buckets & Debt optimization chips -->
+              <rect x="24" y="22" width="98" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.74" stroke="#22c55e" stroke-opacity="0.48" stroke-width="1.2"/>
+              <circle cx="38" cy="34" r="4" fill="#22c55e"/>
+              <text x="48" y="38" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10.5" font-weight="700">DTI · LOAN</text>
+              <rect x="282" y="156" width="94" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.76" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.2"/>
+              <circle cx="296" cy="168" r="4" fill="#7c3aed"/>
+              <text x="306" y="172" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">BUCKETS</text>
+            </svg>
+          </div>
+          <div class="proj-info">
+            <div class="proj-tags"><span class="proj-tag">Flask</span><span class="proj-tag">SQLite</span><span class="proj-tag">Analytics</span></div>
+            <h3>Personal Finance Manager</h3>
+            <p class="proj-desc">Full-featured household finance app with savings buckets, P2P debt logs, Avalanche/Snowball loan optimization, and financial health scoring.</p>
+            <div class="proj-links">
+              <a href="https://github.com/sharmaansool" target="_blank" class="gh-link" aria-label="GitHub profile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <a href="Project/project-finance.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="card proj-card">
+          <div class="proj-thumb pc5">
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <!-- Kanban task columns -->
+              <rect x="28" y="48" width="104" height="126" rx="14" fill="var(--bg0)" fill-opacity="0.65" stroke="currentColor" stroke-opacity="0.28" stroke-width="1.3"/>
+              <rect x="148" y="34" width="104" height="140" rx="14" fill="var(--bg0)" fill-opacity="0.78" stroke="#7c3aed" stroke-opacity="0.5" stroke-width="1.6"/>
+              <rect x="268" y="48" width="104" height="126" rx="14" fill="var(--bg0)" fill-opacity="0.65" stroke="#22c55e" stroke-opacity="0.32" stroke-width="1.3"/>
+              <!-- Task cards inside columns -->
+              <rect x="38" y="68" width="84" height="32" rx="8" fill="var(--border)"/><rect x="46" y="78" width="48" height="5" rx="2.5" fill="var(--t2)" fill-opacity="0.7"/><circle cx="108" cy="84" r="5" fill="#f97316"/>
+              <rect x="38" y="110" width="84" height="32" rx="8" fill="var(--border)"/><rect x="46" y="120" width="56" height="5" rx="2.5" fill="var(--t2)" fill-opacity="0.5"/>
+              <rect x="158" y="56" width="84" height="38" rx="8" fill="#7c3aed" fill-opacity="0.22" stroke="#7c3aed" stroke-opacity="0.5"/><rect x="166" y="68" width="52" height="5" rx="2.5" fill="var(--t1)"/><circle cx="228" cy="75" r="6" fill="#06b6d4"/>
+              <rect x="158" y="104" width="84" height="38" rx="8" fill="var(--border)"/><rect x="166" y="116" width="44" height="5" rx="2.5" fill="var(--t2)" fill-opacity="0.7"/>
+              <rect x="278" y="68" width="84" height="34" rx="8" fill="#22c55e" fill-opacity="0.18" stroke="#22c55e" stroke-opacity="0.45"/><path d="M288 85 L293 90 L302 80" stroke="#22c55e" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="308" y="82" width="42" height="5" rx="2.5" fill="var(--t1)" fill-opacity="0.8"/>
+              <rect x="278" y="112" width="84" height="32" rx="8" fill="var(--border)"/><path d="M288 128 L293 133 L302 123" stroke="#22c55e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <!-- RBAC / JWT chip -->
+              <rect x="24" y="16" width="96" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.76" stroke="#f97316" stroke-opacity="0.5" stroke-width="1.2"/>
+              <circle cx="38" cy="28" r="4" fill="#f97316"/>
+              <text x="48" y="32" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">JWT · RBAC</text>
+            </svg>
+          </div>
+          <div class="proj-info">
+            <div class="proj-tags"><span class="proj-tag">Flask</span><span class="proj-tag">PyJWT</span><span class="proj-tag">SQLAlchemy</span></div>
+            <h3>Team Task Manager</h3>
+            <p class="proj-desc">Full-stack project and task tracker with Admin/Member RBAC, JWT auth, interactive member &amp; status filters, task modals, and theme toggle.</p>
+            <div class="proj-links">
+              <a href="https://github.com/sharmaansool" target="_blank" class="gh-link" aria-label="GitHub profile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <a href="Project/project-task-manager.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
             </div>
           </div>
         </div>
@@ -638,13 +937,50 @@ button.ni{background:transparent;border:none;font-size:inherit}
         <h2 class="sec-title">Certifications</h2>
         <div class="sec-line"></div>
       </div>
-      <div class="certs-wrap sr">
-        <div class="cert-line"></div>
-        <div class="card cert-card cert-l"><div class="cert-badge">NPTEL</div><h3>Data Analytics with Python</h3><p class="cert-meta">12 Weeks · 2026</p></div>
-        <div class="card cert-card cert-r"><div class="cert-badge">NPTEL</div><h3>Introduction to Machine Learning</h3><p class="cert-meta">12 Weeks · 2026</p></div>
-        <div class="card cert-card cert-l"><div class="cert-badge">Oracle</div><h3>MySQL Implementation</h3><p class="cert-meta">Oracle Certified Associate · June 2025</p></div>
-        <div class="card cert-card cert-r"><div class="cert-badge">Microsoft</div><h3>Foundation Course on IR4.0 Technologies</h3><p class="cert-meta">Microsoft Edunet Foundation · 2024</p></div>
-        <div class="card cert-card cert-l"><div class="cert-badge">NPTEL</div><h3>Python for Data Science</h3><p class="cert-meta">4 Weeks · 2024</p></div>
+      <div class="cert-dial-wrap sr" id="certDial" tabindex="0" aria-label="Certifications semicircular dial">
+        <div class="cert-dial-stage" id="certDialStage">
+          <svg class="cert-arc-svg" viewBox="0 0 800 400" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="dialGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="rgba(124,58,237,0.08)"/>
+                <stop offset="50%" stop-color="rgba(124,58,237,0.55)"/>
+                <stop offset="100%" stop-color="rgba(6,182,212,0.08)"/>
+              </linearGradient>
+            </defs>
+            <path d="M 40 400 A 360 360 0 0 1 760 400" stroke="url(#dialGrad)" stroke-width="1.5" stroke-dasharray="6 8"/>
+            <path d="M 110 400 A 290 290 0 0 1 690 400" stroke="var(--border)" stroke-width="1"/>
+            <g id="certDialTicks" stroke="var(--t3)" stroke-linecap="round"></g>
+            <polygon points="400,26 393,12 407,12" fill="var(--v)"/>
+          </svg>
+          <div class="cert-horizon"></div>
+          <div class="cert-cards" id="certCards">
+            <div class="card cert-card" data-idx="0">
+              <div class="cert-top"><span class="cert-badge">NPTEL</span><span class="cert-num">01</span></div>
+              <h3>Data Analytics with Python</h3>
+              <p class="cert-meta">12 Weeks · 2026</p>
+            </div>
+            <div class="card cert-card" data-idx="1">
+              <div class="cert-top"><span class="cert-badge">NPTEL</span><span class="cert-num">02</span></div>
+              <h3>Introduction to Machine Learning</h3>
+              <p class="cert-meta">12 Weeks · 2026</p>
+            </div>
+            <div class="card cert-card" data-idx="2">
+              <div class="cert-top"><span class="cert-badge">Oracle</span><span class="cert-num">03</span></div>
+              <h3>MySQL Implementation</h3>
+              <p class="cert-meta">Oracle Certified Associate · June 2025</p>
+            </div>
+            <div class="card cert-card" data-idx="3">
+              <div class="cert-top"><span class="cert-badge">Microsoft</span><span class="cert-num">04</span></div>
+              <h3>Foundation Course on IR4.0 Technologies</h3>
+              <p class="cert-meta">Microsoft Edunet Foundation · 2024</p>
+            </div>
+            <div class="card cert-card" data-idx="4">
+              <div class="cert-top"><span class="cert-badge">NPTEL</span><span class="cert-num">05</span></div>
+              <h3>Python for Data Science</h3>
+              <p class="cert-meta">4 Weeks · 2024</p>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -660,33 +996,29 @@ button.ni{background:transparent;border:none;font-size:inherit}
       <div class="contact-grid sr">
         <div class="contact-cards">
           <a href="mailto:sharmaansoolpro@gmail.com" class="card c-card">
-            <div class="c-ico gv"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
+            <div class="c-ico gv"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg></div>
             <div class="c-text"><h4>Email Me</h4><span>sharmaansoolpro@gmail.com</span></div>
           </a>
-          <a href="tel:+917001595855" class="card c-card">
-            <div class="c-ico gc"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
-            <div class="c-text"><h4>Call Me</h4><span>(+91) 7001595855</span></div>
+          <a href="https://github.com/sharmaansool" target="_blank" rel="noopener noreferrer" class="card c-card">
+            <div class="c-ico gcy"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg></div>
+            <div class="c-text"><h4>GitHub</h4><span>github.com/sharmaansool</span></div>
           </a>
-          <div class="socials">
-            <a href="https://github.com/sharmaansool" target="_blank" class="card soc">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/in/ansool-sharma" target="_blank" class="card soc">
-              <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
-            </a>
-          </div>
+          <a href="https://www.linkedin.com/in/ansool-sharma" target="_blank" rel="noopener noreferrer" class="card c-card">
+            <div class="c-ico gmn"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg></div>
+            <div class="c-text"><h4>LinkedIn</h4><span>linkedin.com/in/ansool-sharma</span></div>
+          </a>
         </div>
         <form class="card contact-form" id="cForm">
           <h3 class="form-title">Send a Quick Message</h3>
           <div class="form-g"><input type="text" id="cName" required placeholder=" " class="form-i"><label for="cName" class="form-l">Your Name</label></div>
           <div class="form-g"><input type="email" id="cEmail" required placeholder=" " class="form-i"><label for="cEmail" class="form-l">Your Email</label></div>
           <div class="form-g"><textarea id="cMsg" required rows="4" placeholder=" " class="form-i"></textarea><label for="cMsg" class="form-l">Your Message</label></div>
-          <button type="submit" class="btn btn-pri btn-submit"><span>Send Message</span><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+          <button type="submit" class="btn btn-pri btn-submit"><span>Send Message</span><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" x2="11" y1="2" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
           <div id="fStatus" class="f-status"></div>
         </form>
       </div>
 
-      <!-- ═══ DOWNLOAD CV / RESUME ═══ -->
+      <!-- Resume download -->
       <div class="dl-section sr">
         <div class="dl-text">
           <h2>Download My Resume</h2>
@@ -694,11 +1026,11 @@ button.ni{background:transparent;border:none;font-size:inherit}
         </div>
         <div class="dl-buttons">
           <a href="resume.pdf" download="Ansool_Sharma_Resume.pdf" class="btn-dl">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
             Download CV
           </a>
           <a href="resume.pdf" target="_blank" class="btn btn-sec">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
             View Online
           </a>
         </div>
@@ -714,67 +1046,51 @@ button.ni{background:transparent;border:none;font-size:inherit}
 
 </div><!-- end stack-outer -->
 
-<!-- ═══════════════════════════════════════════
-     BOTTOM NAV
-════════════════════════════════════════════ -->
+<!-- Bottom navigation -->
 <nav id="nav">
   <div id="theme-menu">
     <button class="t-opt" data-t="dark">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark Mode
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>Dark Mode
     </button>
     <button class="t-opt" data-t="light">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="8" r="4"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1M4.2 4.2l.7.7M10.8 10.8l.7.7M4.2 11.8l.7-.7M10.8 5.2l.7-.7"/></svg>Light Mode
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="M8 2v1M8 13v1M2 8h1M13 8h1M4.2 4.2l.7.7M10.8 10.8l.7.7M4.2 11.8l.7-.7M10.8 5.2l.7-.7"/></svg>Light Mode
     </button>
     <button class="t-opt" data-t="system">
-      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="10" x="1" y="3" rx="2"/><path d="M8 13v2M5 15h6"/></svg>System
+      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="10" x="1" y="3" rx="2"/><path d="M8 13v2M5 15h6"/></svg>System
     </button>
   </div>
 
   <div id="nav-pill">
-    <!-- Unique data-node logo instead of "A" -->
-    <div id="nav-dot">
-      <!-- SVG: stylised neural network / data node icon -->
-      <svg class="dot-icon" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="16" cy="16" r="4" fill="currentColor" opacity="0.9"/>
-        <circle cx="6"  cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="26" cy="10" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="6"  cy="22" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-        <circle cx="26" cy="22" r="2.5" stroke="currentColor" stroke-width="1.5"/>
-        <line x1="12.2" y1="14.2" x2="8.2"  y2="11.5" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
-        <line x1="19.8" y1="14.2" x2="23.8" y2="11.5" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
-        <line x1="12.2" y1="17.8" x2="8.2"  y2="20.5" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
-        <line x1="19.8" y1="17.8" x2="23.8" y2="20.5" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
-      </svg>
-      <span class="dot-pulse"></span>
-    </div>
-
-    <a href="#hero"           class="ni act" data-s="hero">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+    <a href="#hero" class="ni act" data-s="hero">
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
       <span class="ni-lbl">Home</span>
     </a>
     <a href="#about"          class="ni" data-s="about">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
       <span class="ni-lbl">About</span>
     </a>
     <a href="#skills"         class="ni" data-s="skills">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
       <span class="ni-lbl">Skills</span>
     </a>
     <a href="#projects"       class="ni" data-s="projects">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
       <span class="ni-lbl">Projects</span>
     </a>
     <a href="#certifications" class="ni" data-s="certifications">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
       <span class="ni-lbl">Certs</span>
     </a>
     <a href="#contact"        class="ni" data-s="contact">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
+      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></div>
       <span class="ni-lbl">Contact</span>
     </a>
     <button class="ni" id="themeBtn" aria-label="Toggle theme">
-      <div class="ni-ico"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/><circle cx="5" cy="12" r="1.5"/></svg></div>
-      <span class="ni-lbl">More</span>
+      <div class="ni-ico">
+        <svg class="ico-moon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="ico-sun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      </div>
+      <span class="ni-lbl">Theme</span>
     </button>
     <div id="bub"></div>
   </div>
@@ -782,7 +1098,7 @@ button.ni{background:transparent;border:none;font-size:inherit}
 
 <script>
 (function(){
-/* ── THEME ── */
+// Theme switcher
 var root=document.getElementById('root');
 var saved=localStorage.getItem('pf-theme')||'dark';
 setTheme(saved);
@@ -793,6 +1109,10 @@ function setTheme(t){
   document.querySelectorAll('.t-opt').forEach(function(o){o.classList.toggle('on',o.dataset.t===t)});
   localStorage.setItem('pf-theme',t);
 }
+var mq=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)');
+mq&&mq.addEventListener&&mq.addEventListener('change',function(){
+  if(localStorage.getItem('pf-theme')==='system')setTheme('system');
+});
 var themeBtn=document.getElementById('themeBtn');
 var themeMenu=document.getElementById('theme-menu');
 themeBtn&&themeBtn.addEventListener('click',function(e){e.stopPropagation();themeMenu.classList.toggle('show')});
@@ -803,34 +1123,41 @@ document.addEventListener('click',function(e){
   if(!themeMenu.contains(e.target)&&e.target!==themeBtn)themeMenu.classList.remove('show');
 });
 
-/* ── HERO SCALE PARALLAX ──
-   As you scroll, hero scales down & fades — sections "rise" over it */
+// Hero and background blob parallax
 var heroEl=document.querySelector('.hero');
-window.addEventListener('scroll',function(){
-  var sy=window.scrollY;
-  var progress=Math.min(sy/window.innerHeight,1);
-  var sc=1-progress*0.08;        // shrinks to 92%
-  var op=1-progress*0.6;         // fades to 40% opacity
-  heroEl.style.transform='scale('+sc+')';
-  heroEl.style.opacity=op<0?0:op;
-},{passive:true});
-
-/* ── PARALLAX BLOBS ── */
 var b1=document.getElementById('b1'),b2=document.getElementById('b2'),b3=document.getElementById('b3');
-var ticking=false,sy=0;
-window.addEventListener('scroll',function(){
-  sy=window.scrollY;
-  if(!ticking){
-    requestAnimationFrame(function(){
-      if(b1)b1.style.transform='translateY('+(sy*.18)+'px)';
-      if(b2)b2.style.transform='translateY('+(-sy*.12)+'px)';
-      if(b3)b3.style.transform='translate(-50%,-50%) translateY('+(sy*.07)+'px)';
-      ticking=false;
-    });ticking=true;
-  }
-},{passive:true});
+var targetSy=window.scrollY,curSy=targetSy,scrollRaf=null;
 
-/* ── BOTTOM NAV ── */
+function applyParallax(y){
+  var vh=window.innerHeight||1;
+  if(heroEl){
+    var progress=Math.min(Math.max(y/vh,0),1);
+    var sc=1-progress*0.08;
+    var op=Math.max(0,1-progress*0.6);
+    heroEl.style.transform='scale3d('+sc.toFixed(4)+','+sc.toFixed(4)+',1)';
+    heroEl.style.opacity=op.toFixed(4);
+  }
+  if(b1)b1.style.transform='translate3d(0,'+(y*0.18).toFixed(2)+'px,0)';
+  if(b2)b2.style.transform='translate3d(0,'+(-y*0.12).toFixed(2)+'px,0)';
+  if(b3)b3.style.transform='translate3d(-50%,-50%,0) translate3d(0,'+(y*0.07).toFixed(2)+'px,0)';
+}
+
+function stepParallax(){
+  var diff=targetSy-curSy;
+  if(Math.abs(diff)<0.25){
+    curSy=targetSy;
+    applyParallax(curSy);
+    scrollRaf=null;
+    return;
+  }
+  curSy+=diff*0.14;
+  applyParallax(curSy);
+  scrollRaf=requestAnimationFrame(stepParallax);
+}
+
+applyParallax(curSy);
+
+// Bottom navigation highlight
 var nav=document.getElementById('nav');
 var pill=document.getElementById('nav-pill');
 var bub=document.getElementById('bub');
@@ -839,62 +1166,62 @@ var sections=[];
 ['hero','about','skills','projects','certifications','contact'].forEach(function(id){
   var el=document.getElementById(id);if(el)sections.push(el);
 });
-var timer=null;
+var sectionTops=[];
+var lastCur='hero';
 
-function expand(){
-  clearTimeout(timer);
-  nav.classList.add('exp');
-  setTimeout(updateBubble,360);
+function measureSections(){
+  var sy=window.pageYOffset||window.scrollY||0;
+  sectionTops=sections.map(function(s){
+    return {
+      id:s.id,
+      top:s.id==='hero'?0:(s.getBoundingClientRect().top+sy)
+    };
+  });
 }
-function collapse(ms){
-  clearTimeout(timer);
-  timer=setTimeout(function(){
-    if(themeMenu.classList.contains('show'))return;
-    nav.classList.remove('exp');
-  },ms||2500);
-}
+
 function updateBubble(){
   var act=nav.querySelector('.ni.act');
   if(!act||!bub)return;
   var pr=pill.getBoundingClientRect();
   var ar=act.getBoundingClientRect();
-  bub.style.transform='translateX('+(ar.left-pr.left)+'px)';
+  bub.style.transform='translate3d('+(ar.left-pr.left)+'px,0,0)';
   bub.style.width=ar.width+'px';
 }
-pill.addEventListener('click',function(){if(!nav.classList.contains('exp'))expand()});
-nav.addEventListener('mouseenter',expand);
-nav.addEventListener('mouseleave',function(){collapse(2500)});
 document.addEventListener('click',function(e){
-  if(!nav.contains(e.target)){themeMenu.classList.remove('show');nav.classList.remove('exp');clearTimeout(timer);}
+  if(!nav.contains(e.target)){themeMenu.classList.remove('show');}
 });
 niItems.forEach(function(item){
   item.addEventListener('click',function(e){
     e.stopPropagation();
     niItems.forEach(function(i){i.classList.remove('act')});
-    item.classList.add('act');updateBubble();collapse(1800);
+    item.classList.add('act');
+    lastCur=item.dataset.s||lastCur;
+    updateBubble();
   });
 });
 
-/* Active section on scroll */
-var lastST=0;
 window.addEventListener('scroll',function(){
-  var st=window.pageYOffset;
-  var heroWrapH=document.getElementById('hero-wrap').offsetHeight||window.innerHeight;
-  var cur='hero';
+  targetSy=window.scrollY;
+  if(!scrollRaf)scrollRaf=requestAnimationFrame(stepParallax);
 
-  sections.forEach(function(s){
-    var top=s.id==='hero'?0:heroWrapH+(s.offsetTop||0);
-    if(st>=top-240)cur=s.id;
-  });
-  niItems.forEach(function(item){item.classList.toggle('act',item.dataset.s===cur)});
-  if(nav.classList.contains('exp'))updateBubble();
-  lastST=st<=0?0:st;
+  var cur='hero';
+  for(var i=0;i<sectionTops.length;i++){
+    if(targetSy>=sectionTops[i].top-240)cur=sectionTops[i].id;
+  }
+  if(cur!==lastCur){
+    lastCur=cur;
+    niItems.forEach(function(item){item.classList.toggle('act',item.dataset.s===cur)});
+    updateBubble();
+  }
 },{passive:true});
 
-window.addEventListener('resize',updateBubble);
-setTimeout(updateBubble,400);
+window.addEventListener('resize',function(){measureSections();updateBubble();});
+window.addEventListener('load',function(){measureSections();updateBubble();});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){measureSections();updateBubble();});
+measureSections();
+updateBubble();
 
-/* ── SCROLL REVEAL ── */
+// Scroll reveal and skill bars
 var srEls=document.querySelectorAll('.sr');
 if('IntersectionObserver' in window){
   var obs=new IntersectionObserver(function(entries,o){
@@ -909,24 +1236,324 @@ if('IntersectionObserver' in window){
   srEls.forEach(function(el){obs.observe(el)});
 }else{srEls.forEach(function(el){el.classList.add('vis')});animateBars()}
 
+var barsAnimated=false;
 function animateBars(){
-  document.querySelectorAll('.sk-fill').forEach(function(f){
-    var w=f.dataset.w+'%';f.style.width='0%';void f.offsetWidth;f.style.width=w;
+  if(barsAnimated)return;
+  barsAnimated=true;
+  var fills=document.querySelectorAll('.sk-fill');
+  requestAnimationFrame(function(){
+    fills.forEach(function(f,idx){
+      var ratio=Math.max(0,Math.min(1,(Number(f.dataset.w)||0)/100));
+      f.style.transitionDelay=(idx*65)+'ms';
+      f.style.transform='scaleX('+ratio+')';
+    });
   });
 }
 
-/* ── CARD TILT ── */
+// Skill card 3D tilt
 document.querySelectorAll('.skill-card').forEach(function(card){
+  var tx=0,ty=0,tz=0,cx=0,cy=0,cz=0,tiltRaf=null;
+  function stepTilt(){
+    cx+=(tx-cx)*0.16;
+    cy+=(ty-cy)*0.16;
+    cz+=(tz-cz)*0.16;
+    if(Math.abs(tx-cx)<0.02&&Math.abs(ty-cy)<0.02&&Math.abs(tz-cz)<0.02){
+      cx=tx;cy=ty;cz=tz;
+      if(tx===0&&ty===0&&tz===0){card.style.transform='';}
+      else{card.style.transform='perspective(900px) rotateX('+cx.toFixed(2)+'deg) rotateY('+cy.toFixed(2)+'deg) translate3d(0,'+cz.toFixed(2)+'px,0)';}
+      tiltRaf=null;
+      return;
+    }
+    card.style.transform='perspective(900px) rotateX('+cx.toFixed(2)+'deg) rotateY('+cy.toFixed(2)+'deg) translate3d(0,'+cz.toFixed(2)+'px,0)';
+    tiltRaf=requestAnimationFrame(stepTilt);
+  }
   card.addEventListener('mousemove',function(e){
     var r=card.getBoundingClientRect();
-    var rx=((e.clientY-r.top-r.height/2)/r.height)*-8;
-    var ry=((e.clientX-r.left-r.width/2)/r.width)*8;
-    card.style.transform='perspective(900px) rotateX('+rx+'deg) rotateY('+ry+'deg) translateY(-6px)';
+    tx=((e.clientY-r.top-r.height/2)/r.height)*-8;
+    ty=((e.clientX-r.left-r.width/2)/r.width)*8;
+    tz=-6;
+    if(!tiltRaf)tiltRaf=requestAnimationFrame(stepTilt);
   });
-  card.addEventListener('mouseleave',function(){card.style.transform=''});
+  card.addEventListener('mouseleave',function(){
+    tx=0;ty=0;tz=0;
+    if(!tiltRaf)tiltRaf=requestAnimationFrame(stepTilt);
+  });
 });
 
-/* ── CONTACT FORM ── */
+// Certifications semicircular dial
+(function initCertDial(){
+  var dial=document.getElementById('certDial');
+  var stage=document.getElementById('certDialStage');
+  var cards=Array.prototype.slice.call(document.querySelectorAll('#certCards .cert-card'));
+  var ticksEl=document.getElementById('certDialTicks');
+  if(!stage||!cards.length)return;
+
+  // Build radial dial tick marks around the full ring so ticks rotate seamlessly
+  if(ticksEl){
+    for(var a=0;a<360;a+=6){
+      var rad=a*Math.PI/180;
+      var major=(a%30===0);
+      var r1=352,r2=major?336:344;
+      var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+      line.setAttribute('x1',(400+Math.sin(rad)*r1).toFixed(1));
+      line.setAttribute('y1',(400-Math.cos(rad)*r1).toFixed(1));
+      line.setAttribute('x2',(400+Math.sin(rad)*r2).toFixed(1));
+      line.setAttribute('y2',(400-Math.cos(rad)*r2).toFixed(1));
+      line.setAttribute('stroke-width',major?'1.8':'1');
+      line.setAttribute('opacity',major?'0.65':'0.3');
+      ticksEl.appendChild(line);
+    }
+  }
+
+  var N=cards.length;
+  var STEP=38;
+  var TOTAL=N*STEP;
+  var HALF=TOTAL/2;
+  var targetAngle=0,curAngle=0,dialRaf=null,lastTime=0,wheelTimer=null;
+  var isDragging=false,startX=0,startAngle=0,moved=0,lastX=0,velX=0,downCard=null;
+
+  function wrapDelta(raw){
+    return ((raw+HALF)%TOTAL+TOTAL)%TOTAL-HALF;
+  }
+
+  function renderDial(){
+    var sw=stage.clientWidth||800;
+    var rx=Math.min(sw*0.41,360);
+    var ry=Math.min(sw*0.24,205);
+
+    for(var i=0;i<N;i++){
+      var card=cards[i];
+      var delta=wrapDelta(i*STEP-curAngle);
+      var absD=Math.abs(delta);
+
+      if(absD>=92){
+        if(card.style.visibility!=='hidden'){
+          card.style.opacity='0';
+          card.style.visibility='hidden';
+          card.style.pointerEvents='none';
+          card.style.filter='blur(12px)';
+          card.classList.remove('is-front');
+        }
+        continue;
+      }
+
+      var rad=delta*Math.PI/180;
+      var x=Math.sin(rad)*rx;
+      var y=(1-Math.cos(rad))*ry;
+      var rot=delta*0.32;
+      var sc=1.04-0.34*(absD/92);
+      var blur=absD<=6?0:Math.pow((absD-6)/86,1.2)*8.5;
+      var op=absD<=76?1-0.5*(absD/76):Math.max(0,0.5*(1-(absD-76)/16));
+
+      card.style.visibility='visible';
+      card.style.opacity=op.toFixed(3);
+      card.style.pointerEvents=op>0.08?'auto':'none';
+      card.style.filter=blur<0.05?'none':'blur('+blur.toFixed(1)+'px)';
+      card.style.zIndex=String(Math.round(100-absD));
+      card.style.transform='translate3d('+x.toFixed(2)+'px,'+y.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+sc.toFixed(3)+')';
+      card.classList.toggle('is-front',absD<16);
+    }
+
+    if(ticksEl){
+      ticksEl.setAttribute('transform','rotate('+(-curAngle).toFixed(2)+' 400 400)');
+    }
+  }
+
+  function stepDial(now){
+    if(!lastTime)lastTime=now;
+    var dt=Math.min((now-lastTime)/1000,0.05);
+    lastTime=now;
+    var diff=targetAngle-curAngle;
+    if(!isDragging&&Math.abs(diff)<0.03){
+      curAngle=targetAngle;
+      renderDial();
+      dialRaf=null;
+      lastTime=0;
+      return;
+    }
+    var speed=isDragging?24:9.5;
+    var factor=1-Math.exp(-speed*dt);
+    curAngle+=diff*factor;
+    renderDial();
+    dialRaf=requestAnimationFrame(stepDial);
+  }
+
+  function animateTo(angle){
+    targetAngle=angle;
+    if(!dialRaf){
+      lastTime=0;
+      dialRaf=requestAnimationFrame(stepDial);
+    }
+  }
+
+  function snapNearest(){
+    animateTo(Math.round(targetAngle/STEP)*STEP);
+  }
+
+  stage.addEventListener('pointerdown',function(e){
+    if(e.button!==0&&e.pointerType==='mouse')return;
+    clearTimeout(wheelTimer);
+    isDragging=true;
+    moved=0;
+    startX=e.clientX;
+    lastX=e.clientX;
+    velX=0;
+    startAngle=targetAngle;
+    downCard=e.target&&e.target.closest&&e.target.closest('.cert-card');
+    stage.classList.add('dragging');
+    stage.setPointerCapture&&stage.setPointerCapture(e.pointerId);
+    if(!dialRaf){
+      lastTime=0;
+      dialRaf=requestAnimationFrame(stepDial);
+    }
+  });
+
+  stage.addEventListener('pointermove',function(e){
+    if(!isDragging)return;
+    var dx=e.clientX-startX;
+    moved=Math.max(moved,Math.abs(dx));
+    velX=e.clientX-lastX;
+    lastX=e.clientX;
+    targetAngle=startAngle-dx*0.24;
+  });
+
+  function endDrag(){
+    if(!isDragging)return;
+    isDragging=false;
+    stage.classList.remove('dragging');
+    if(moved<6&&downCard){
+      var idx=Number(downCard.dataset.idx);
+      var d=wrapDelta(idx*STEP-curAngle);
+      animateTo(curAngle+d);
+      downCard=null;
+      return;
+    }
+    downCard=null;
+    if(moved>=6)targetAngle-=velX*0.85;
+    snapNearest();
+  }
+
+  stage.addEventListener('pointerup',endDrag);
+  stage.addEventListener('pointercancel',endDrag);
+
+  stage.addEventListener('wheel',function(e){
+    e.preventDefault();
+    var delta=Math.abs(e.deltaX)>Math.abs(e.deltaY)?e.deltaX:e.deltaY;
+    if(!delta)return;
+    if(e.deltaMode===1)delta*=28;
+    else if(e.deltaMode===2)delta*=120;
+    delta=Math.max(-140,Math.min(140,delta));
+    animateTo(targetAngle+delta*0.28);
+    clearTimeout(wheelTimer);
+    wheelTimer=setTimeout(snapNearest,180);
+  },{passive:false});
+
+  dial&&dial.addEventListener('keydown',function(e){
+    if(e.key==='ArrowLeft'){e.preventDefault();animateTo(Math.round(targetAngle/STEP)*STEP-STEP);}
+    else if(e.key==='ArrowRight'){e.preventDefault();animateTo(Math.round(targetAngle/STEP)*STEP+STEP);}
+  });
+
+  window.addEventListener('resize',renderDial);
+  renderDial();
+})();
+
+// Random scatter for hero AI doodles
+(function initHeroDoodles(){
+  var container=document.getElementById('heroDoodles');
+  var doodles=Array.prototype.slice.call(document.querySelectorAll('#heroDoodles .ai-doodle'));
+  if(!container||!doodles.length||!heroEl)return;
+
+  function relBox(el,hr,scale,pad){
+    if(!el)return null;
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height)return null;
+    return {
+      l:(r.left-hr.left)/scale-pad,
+      t:(r.top-hr.top)/scale-pad,
+      r:(r.right-hr.left)/scale+pad,
+      b:(r.bottom-hr.top)/scale+pad
+    };
+  }
+  function hits(x,y,sz,box){
+    if(!box)return false;
+    return !(x+sz<box.l||x>box.r||y+sz<box.t||y>box.b);
+  }
+
+  var lastW=window.innerWidth;
+  function scatter(){
+    var hw=heroEl.offsetWidth||window.innerWidth;
+    var hh=heroEl.offsetHeight||window.innerHeight;
+    var hr=heroEl.getBoundingClientRect();
+    var sc=(hr.width&&hw)?(hr.width/hw):1;
+    var mobile=hw<=860;
+
+    var copyBox=relBox(document.querySelector('.hero-copy'),hr,sc,18);
+    var hintBox=mobile?null:relBox(document.querySelector('.scroll-hint'),hr,sc,14);
+    var photoEl=document.querySelector('.hero-photo');
+    var faceBox=null;
+    if(photoEl){
+      var pr=photoEl.getBoundingClientRect();
+      if(pr.width&&pr.height){
+        var pl=(pr.left-hr.left)/sc, pt=(pr.top-hr.top)/sc;
+        var pw=pr.width/sc, ph=pr.height/sc;
+        faceBox={l:pl+pw*0.2,t:pt+ph*0.08,r:pl+pw*0.8,b:pt+ph*0.78};
+      }
+    }
+
+    var placed=[];
+    var minX=16, maxX=hw-16;
+    var minY=mobile?14:22, maxY=hh-(mobile?96:24);
+
+    doodles.forEach(function(el,idx){
+      var sz=Math.round((mobile?30:40)+Math.random()*(mobile?18:30));
+      var placedOk=false, bestX=0, bestY=0;
+
+      for(var tries=0;tries<140;tries++){
+        // Bias ~62% toward photo side (right on desktop, top half on mobile), ~38% anywhere open
+        var xMin=minX, xMax=Math.max(minX+10,maxX-sz);
+        var yMin=minY, yMax=Math.max(minY+10,maxY-sz);
+        if(!mobile&&Math.random()<0.62)xMin=Math.max(minX,hw*0.46);
+        if(mobile&&Math.random()<0.65)yMax=Math.min(yMax,hh*0.52);
+
+        var x=xMin+Math.random()*(xMax-xMin);
+        var y=yMin+Math.random()*(yMax-yMin);
+
+        if(hits(x,y,sz,copyBox)||hits(x,y,sz,faceBox)||hits(x,y,sz,hintBox))continue;
+
+        var cx=x+sz/2, cy=y+sz/2, tooClose=false;
+        var minDist=sz*1.35+(mobile?22:42);
+        for(var j=0;j<placed.length;j++){
+          var dx=cx-placed[j].cx, dy=cy-placed[j].cy;
+          if(dx*dx+dy*dy<minDist*minDist){tooClose=true;break;}
+        }
+        if(!tooClose){bestX=x;bestY=y;placedOk=true;break;}
+      }
+
+      if(placedOk){
+        placed.push({cx:bestX+sz/2,cy:bestY+sz/2});
+        el.style.display='';
+        el.style.left=bestX.toFixed(1)+'px';
+        el.style.top=bestY.toFixed(1)+'px';
+        el.style.width=sz+'px';
+        el.style.setProperty('--r',((Math.random()*52)-26).toFixed(1)+'deg');
+        el.style.setProperty('--dop',(0.38+Math.random()*0.36).toFixed(2));
+        el.style.animationName=(idx%2===0)?'doodleFloatA':'doodleFloatB';
+        el.style.animationDuration=(4.8+Math.random()*3.2).toFixed(2)+'s';
+        el.style.animationDelay=(-Math.random()*5).toFixed(2)+'s';
+      }else{
+        el.style.display='none';
+      }
+    });
+  }
+
+  scatter();
+  window.addEventListener('load',scatter);
+  window.addEventListener('resize',function(){
+    if(Math.abs(window.innerWidth-lastW)>40){lastW=window.innerWidth;scatter();}
+  });
+})();
+
+// Contact form feedback
 var form=document.getElementById('cForm');
 var fSt=document.getElementById('fStatus');
 form&&form.addEventListener('submit',function(e){
