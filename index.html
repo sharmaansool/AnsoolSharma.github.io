@@ -75,7 +75,7 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .hero-copy{flex:1 1 500px;min-width:0}
 .hero-photo-wrap{
   position:relative;
-  flex:0 0 clamp(380px,44vw,560px);
+  flex:0 0 clamp(320px,40vw,540px);
   display:flex;align-items:flex-end;justify-content:center;
   pointer-events:none;
 }
@@ -115,9 +115,10 @@ button{cursor:pointer;font-family:inherit;background:none;border:none}
 .hero-name{color:var(--v);}
 .hero-sub{font-size:clamp(1rem,1.5vw,1.22rem);color:var(--t1);font-weight:500;max-width:560px;margin-bottom:12px;line-height:1.6}
 .hero-desc{font-size:clamp(.92rem,1.2vw,1.02rem);color:var(--t2);max-width:560px;margin-bottom:34px;line-height:1.72}
-.hero-ctas{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.hero-ctas{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.hero-ctas .btn{padding:11px 16px;font-size:.86rem;white-space:nowrap}
 .hero-soc{
-  width:48px;height:48px;border-radius:50%;
+  width:42px;height:42px;border-radius:50%;flex-shrink:0;
   display:inline-flex;align-items:center;justify-content:center;
   background:var(--glass);border:1px solid var(--border);backdrop-filter:blur(12px);
   color:var(--t1);
@@ -349,17 +350,15 @@ textarea.form-i~.form-l{top:22px}
 .f-status{font-size:.9rem;font-weight:600;min-height:1.4em}
 .f-ok{color:var(--mn)}.f-err{color:var(--co)}
 
-/* Resume download banner */
+/* Resume and CV download banner + popup viewer */
 .dl-section{
   background:linear-gradient(135deg,rgba(124,58,237,.12),rgba(6,182,212,.08));
   border:1px solid rgba(124,58,237,.2);
   border-radius:28px;
-  padding:60px 50px;
+  padding:46px 44px;
   display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:32px;
-  flex-wrap:wrap;
+  flex-direction:column;
+  gap:28px;
   margin-top:60px;
   position:relative;
   overflow:hidden;
@@ -370,10 +369,88 @@ textarea.form-i~.form-l{top:22px}
   width:200px;height:200px;
   background:radial-gradient(circle,var(--vg) 0%,transparent 70%);
   border-radius:50%;
+  pointer-events:none;
 }
 .dl-text h2{font-family:'Space Grotesk',sans-serif;font-size:1.9rem;font-weight:800;margin-bottom:10px}
-.dl-text p{color:var(--t2);font-size:1rem;max-width:400px;line-height:1.7}
-.dl-buttons{display:flex;gap:16px;flex-wrap:wrap;flex-shrink:0}
+.dl-text p{color:var(--t2);font-size:1rem;max-width:640px;line-height:1.7}
+.dl-docs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;position:relative;z-index:1}
+.dl-doc-card{
+  background:var(--glass);
+  border:1px solid var(--border);
+  border-radius:20px;
+  padding:24px;
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  transition:transform .35s var(--ease),border-color .35s var(--ease),box-shadow .35s var(--ease);
+}
+.dl-doc-card:hover{transform:translate3d(0,-3px,0);border-color:rgba(124,58,237,.35);box-shadow:0 12px 32px var(--shadow)}
+.dl-doc-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dl-doc-head h3{font-family:'Space Grotesk',sans-serif;font-size:1.25rem;font-weight:700;color:var(--t1)}
+.dl-doc-badge{font-size:.7rem;font-weight:800;letter-spacing:.8px;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--vg);color:var(--v)}
+.dl-doc-desc{font-size:.9rem;color:var(--t2);line-height:1.55;margin-bottom:2px}
+.dl-buttons{display:flex;gap:12px;flex-wrap:wrap;margin-top:auto}
+.dl-buttons .btn-dl,.dl-buttons .btn{padding:11px 22px;font-size:.88rem}
+
+/* Document preview popup modal */
+.doc-modal{
+  position:fixed;inset:0;z-index:2000;
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+  background:rgba(4,6,14,.74);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .28s var(--ease),visibility .28s var(--ease);
+}
+.doc-modal.open{opacity:1;visibility:visible;pointer-events:auto}
+.doc-modal-box{
+  width:min(980px,100%);
+  height:min(88vh,860px);
+  background:var(--bg1);
+  border:1px solid var(--border);
+  border-radius:22px;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+  display:flex;flex-direction:column;overflow:hidden;
+  transform:translate3d(0,18px,0) scale(.97);
+  transition:transform .32s var(--ease);
+}
+.doc-modal.open .doc-modal-box{transform:translate3d(0,0,0) scale(1)}
+.doc-modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:14px 20px;border-bottom:1px solid var(--border);background:var(--glass);
+}
+.doc-modal-left{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.doc-modal-title{font-family:'Space Grotesk',sans-serif;font-size:1.05rem;font-weight:700;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.doc-tabs{display:inline-flex;gap:4px;padding:4px;border-radius:20px;background:var(--bg0);border:1px solid var(--border)}
+.doc-tab{
+  border:none;background:transparent;color:var(--t2);
+  font-size:.78rem;font-weight:700;padding:6px 13px;border-radius:16px;
+  cursor:pointer;transition:.2s var(--ease);
+}
+.doc-tab:hover{color:var(--t1)}
+.doc-tab.act{background:var(--v);color:#fff}
+.doc-modal-acts{display:flex;align-items:center;gap:10px}
+.doc-act-btn{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:8px 15px;border-radius:20px;font-size:.82rem;font-weight:700;
+  border:1px solid var(--border);background:transparent;color:var(--t1);
+  cursor:pointer;text-decoration:none;transition:.2s var(--ease);
+}
+.doc-act-btn:hover{border-color:var(--v);color:var(--v)}
+.doc-act-dl{border-color:var(--mn);color:var(--mn)}
+.doc-act-dl:hover{background:var(--mn);border-color:var(--mn);color:#fff}
+.doc-close-btn{
+  width:36px;height:36px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid var(--border);background:transparent;color:var(--t2);
+  cursor:pointer;transition:.2s var(--ease);
+}
+.doc-close-btn:hover{background:rgba(249,115,22,.14);border-color:var(--co);color:var(--co)}
+.doc-modal-body{flex:1;min-height:0;background:var(--bg0);position:relative}
+.doc-modal-body iframe{width:100%;height:100%;border:0;display:block;background:#fff}
 
 /* Footer */
 .footer{
@@ -476,6 +553,13 @@ button.ni{background:transparent;border:none;font-size:inherit}
   #theme-menu{right:0}
   .dl-section{padding:36px 24px}
   .dl-text h2{font-size:1.5rem}
+  .dl-docs{grid-template-columns:1fr}
+  .doc-modal{padding:12px}
+  .doc-modal-box{height:90vh;border-radius:18px}
+  .doc-modal-head{padding:12px 14px}
+}
+@media(max-width:540px){
+  .hero-ctas{flex-wrap:wrap}
 }
 @media(max-width:480px){
   .wrap{padding:0 18px}
@@ -484,9 +568,9 @@ button.ni{background:transparent;border:none;font-size:inherit}
   .hero-sub{font-size:.94rem;margin-bottom:8px}
   .hero-desc{font-size:.85rem;line-height:1.5;margin-bottom:18px}
   .hero-photo-wrap{width:min(82vw,31vh)}
-  .hero-ctas{gap:10px}
-  .hero-ctas .btn{padding:11px 18px;font-size:.86rem}
-  .hero-soc{width:42px;height:42px}
+  .hero-ctas{gap:8px;flex-wrap:wrap}
+  .hero-ctas .btn{padding:10px 15px;font-size:.84rem}
+  .hero-soc{width:40px;height:40px}
   .metrics{gap:10px}
   .met{padding:14px}
   .met-n{font-size:1.5rem}
@@ -618,6 +702,10 @@ button.ni{background:transparent;border:none;font-size:inherit}
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="9" x2="19" y2="9"/><polyline points="12 2 19 9 12 16"/></svg>
           </a>
           <a href="#contact" class="btn btn-sec"><span>Let's Connect</span></a>
+          <button type="button" class="btn btn-sec doc-view-btn" data-doc-key="resume" data-doc-src="Docs/Ansool_Sharma_Resume_Simple.pdf" data-doc-title="Ansool Sharma — Resume" data-doc-name="Ansool_Sharma_Resume_Simple.pdf">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>
+            <span>Resume</span>
+          </button>
           <a href="https://www.linkedin.com/in/ansool-sharma" target="_blank" rel="noopener noreferrer" class="hero-soc" aria-label="LinkedIn">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect width="4" height="12" x="2" y="9"/><circle cx="4" cy="4" r="2"/></svg>
           </a>
@@ -1139,21 +1227,48 @@ button.ni{background:transparent;border:none;font-size:inherit}
         </form>
       </div>
 
-      <!-- Resume download -->
+      <!-- Resume & CV download / popup viewer -->
       <div class="dl-section sr">
         <div class="dl-text">
-          <h2>Download My Resume</h2>
-          <p>Get a copy of my full CV including all projects, certifications, work experience, and technical skills in one document.</p>
+          <h2>Resume &amp; Curriculum Vitae</h2>
+          <p>Download my concise one-page Resume or full CV directly, or preview either document right here in a popup viewer.</p>
         </div>
-        <div class="dl-buttons">
-          <a href="resume.pdf" download="Ansool_Sharma_Resume.pdf" class="btn-dl">
-            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            Download CV
-          </a>
-          <a href="resume.pdf" target="_blank" class="btn btn-sec">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-            View Online
-          </a>
+        <div class="dl-docs">
+          <div class="dl-doc-card">
+            <div class="dl-doc-head">
+              <h3>Resume</h3>
+              <span class="dl-doc-badge">Concise</span>
+            </div>
+            <p class="dl-doc-desc">Focused 1-page summary covering ML engineering skills, internships, and key project highlights.</p>
+            <div class="dl-buttons">
+              <a href="Docs/Ansool_Sharma_Resume_Simple.pdf" download="Ansool_Sharma_Resume_Simple.pdf" class="btn-dl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download Resume
+              </a>
+              <button type="button" class="btn btn-sec doc-view-btn" data-doc-key="resume" data-doc-src="Docs/Ansool_Sharma_Resume_Simple.pdf" data-doc-title="Ansool Sharma — Resume" data-doc-name="Ansool_Sharma_Resume_Simple.pdf">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                View
+              </button>
+            </div>
+          </div>
+
+          <div class="dl-doc-card">
+            <div class="dl-doc-head">
+              <h3>Curriculum Vitae (CV)</h3>
+              <span class="dl-doc-badge">Full Profile</span>
+            </div>
+            <p class="dl-doc-desc">Complete CV with detailed project metrics, academic background, certifications, and technical stack.</p>
+            <div class="dl-buttons">
+              <a href="Docs/Ansool_Sharma_CV_Simple.pdf" download="Ansool_Sharma_CV_Simple.pdf" class="btn-dl">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Download CV
+              </a>
+              <button type="button" class="btn btn-sec doc-view-btn" data-doc-key="cv" data-doc-src="Docs/Ansool_Sharma_CV_Simple.pdf" data-doc-title="Ansool Sharma — Curriculum Vitae (CV)" data-doc-name="Ansool_Sharma_CV_Simple.pdf">
+                <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                View
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -1166,6 +1281,37 @@ button.ni{background:transparent;border:none;font-size:inherit}
   </footer>
 
 </div><!-- end stack-outer -->
+
+<!-- Document popup modal -->
+<div class="doc-modal" id="docModal" role="dialog" aria-modal="true" aria-labelledby="docModalTitle" aria-hidden="true">
+  <div class="doc-modal-box">
+    <div class="doc-modal-head">
+      <div class="doc-modal-left">
+        <span class="doc-modal-title" id="docModalTitle">Document Preview</span>
+        <div class="doc-tabs" role="tablist" aria-label="Switch document">
+          <button type="button" class="doc-tab act" id="docTabResume" data-doc-key="resume" data-doc-src="Docs/Ansool_Sharma_Resume_Simple.pdf" data-doc-title="Ansool Sharma — Resume" data-doc-name="Ansool_Sharma_Resume_Simple.pdf">Resume</button>
+          <button type="button" class="doc-tab" id="docTabCv" data-doc-key="cv" data-doc-src="Docs/Ansool_Sharma_CV_Simple.pdf" data-doc-title="Ansool Sharma — Curriculum Vitae (CV)" data-doc-name="Ansool_Sharma_CV_Simple.pdf">CV</button>
+        </div>
+      </div>
+      <div class="doc-modal-acts">
+        <a href="Docs/Ansool_Sharma_Resume_Simple.pdf" download="Ansool_Sharma_Resume_Simple.pdf" class="doc-act-btn doc-act-dl" id="docModalDl">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download
+        </a>
+        <a href="Docs/Ansool_Sharma_Resume_Simple.pdf" target="_blank" rel="noopener noreferrer" class="doc-act-btn" id="docModalTab">
+          <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          New Tab
+        </a>
+        <button type="button" class="doc-close-btn" id="docModalClose" aria-label="Close document preview">
+          <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="doc-modal-body">
+      <iframe id="docModalFrame" title="Document preview"></iframe>
+    </div>
+  </div>
+</div>
 
 <!-- Bottom navigation -->
 <nav id="nav">
@@ -1848,6 +1994,65 @@ document.querySelectorAll('.skill-card').forEach(function(card){
   });
 
   sync();
+})();
+
+// Resume & CV popup viewer
+(function initDocModal(){
+  var modal=document.getElementById('docModal');
+  var frame=document.getElementById('docModalFrame');
+  var titleEl=document.getElementById('docModalTitle');
+  var dlBtn=document.getElementById('docModalDl');
+  var tabBtn=document.getElementById('docModalTab');
+  var closeBtn=document.getElementById('docModalClose');
+  var tabResume=document.getElementById('docTabResume');
+  var tabCv=document.getElementById('docTabCv');
+  if(!modal||!frame)return;
+
+  function loadDoc(src,title,name,key){
+    frame.src=src+'#view=FitH';
+    if(titleEl)titleEl.textContent=title||'Document Preview';
+    if(dlBtn){dlBtn.href=src;dlBtn.setAttribute('download',name||'document.pdf');}
+    if(tabBtn)tabBtn.href=src;
+    if(tabResume)tabResume.classList.toggle('act',key==='resume');
+    if(tabCv)tabCv.classList.toggle('act',key==='cv');
+  }
+
+  function openDoc(btn){
+    loadDoc(
+      btn.getAttribute('data-doc-src'),
+      btn.getAttribute('data-doc-title'),
+      btn.getAttribute('data-doc-name'),
+      btn.getAttribute('data-doc-key')
+    );
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden';
+  }
+
+  function closeDoc(){
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden','true');
+    document.body.style.overflow='';
+  }
+
+  document.querySelectorAll('.doc-view-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){openDoc(btn);});
+  });
+  [tabResume,tabCv].forEach(function(tab){
+    tab&&tab.addEventListener('click',function(){
+      loadDoc(
+        tab.getAttribute('data-doc-src'),
+        tab.getAttribute('data-doc-title'),
+        tab.getAttribute('data-doc-name'),
+        tab.getAttribute('data-doc-key')
+      );
+    });
+  });
+  closeBtn&&closeBtn.addEventListener('click',closeDoc);
+  modal.addEventListener('click',function(e){if(e.target===modal)closeDoc();});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&modal.classList.contains('open'))closeDoc();
+  });
 })();
 
 // Contact form feedback
