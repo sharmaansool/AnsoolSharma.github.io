@@ -938,6 +938,49 @@ button.ni{background:transparent;border:none;font-size:inherit}
           </div>
         </div>
         <div class="card proj-card">
+          <div class="proj-thumb pc6">
+            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <!-- Airspace radar concentric rings & sweep axis -->
+              <circle cx="200" cy="108" r="82" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="5 5"/>
+              <circle cx="200" cy="108" r="54" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2"/>
+              <circle cx="200" cy="108" r="26" stroke="#06b6d4" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <line x1="108" y1="108" x2="292" y2="108" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+              <line x1="200" y1="22" x2="200" y2="188" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
+              <!-- Runway strip -->
+              <rect x="86" y="162" width="228" height="16" rx="5" fill="var(--bg0)" fill-opacity="0.72" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"/>
+              <line x1="106" y1="170" x2="294" y2="170" stroke="var(--t2)" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="10 8"/>
+              <!-- Flight trajectory curve & delay interval halo -->
+              <path d="M56 146 Q 160 44 342 66" stroke="#7c3aed" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round"/>
+              <path d="M56 146 Q 160 44 342 66" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 5"/>
+              <circle cx="56" cy="146" r="5.5" fill="#22c55e" stroke="var(--bg0)" stroke-width="2"/>
+              <circle cx="342" cy="66" r="5.5" fill="#f97316" stroke="var(--bg0)" stroke-width="2"/>
+              <!-- Live ADS-B aircraft icon at midpoint -->
+              <g transform="translate(200,82) rotate(-14)">
+                <circle cx="0" cy="0" r="18" fill="var(--bg0)" fill-opacity="0.8" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
+                <path d="M0 -10 L3 -2 L11 3 L11 6 L3 4 L3 9 L6 11 L6 13 L0 12 L-6 13 L-6 11 L-3 9 L-3 4 L-11 6 L-11 3 L-3 -2 Z" fill="currentColor"/>
+              </g>
+              <!-- Telemetry HUD badges -->
+              <rect x="22" y="18" width="108" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.78" stroke="#22c55e" stroke-opacity="0.5" stroke-width="1.2"/>
+              <circle cx="36" cy="30" r="4" fill="#22c55e"/>
+              <text x="46" y="34" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">VIDP · RADAR</text>
+              <rect x="276" y="18" width="102" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.78" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.2"/>
+              <circle cx="290" cy="30" r="4" fill="#7c3aed"/>
+              <text x="300" y="34" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">MAE 6.06m</text>
+            </svg>
+          </div>
+          <div class="proj-info">
+            <div class="proj-tags"><span class="proj-tag">FastAPI</span><span class="proj-tag">XGBoost</span><span class="proj-tag">SimPy</span></div>
+            <h3>AeroMind AI — Airport Traffic &amp; Flight ML</h3>
+            <p class="proj-desc">Full-stack India-first aviation platform combining live ADS-B radar, METAR runway suitability, XGBoost conformal delay forecasting, and SimPy Digital Twin.</p>
+            <div class="proj-links">
+              <a href="https://github.com/sharmaansool" target="_blank" rel="noopener noreferrer" class="gh-link" aria-label="GitHub profile">
+                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+              </a>
+              <a href="Project/project-aeromind.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
+            </div>
+          </div>
+        </div>
+        <div class="card proj-card">
           <div class="proj-thumb pc3">
             <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <!-- Vision HUD concentric rings & scan grid -->
@@ -1054,49 +1097,6 @@ button.ni{background:transparent;border:none;font-size:inherit}
           </div>
         </div>
         <!-- Add 6th+ project cards below; they stay hidden behind the More card until expanded -->
-        <div class="card proj-card">
-          <div class="proj-thumb pc6">
-            <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-              <!-- Airspace radar concentric rings & sweep axis -->
-              <circle cx="200" cy="108" r="82" stroke="currentColor" stroke-opacity="0.16" stroke-width="1.2" stroke-dasharray="5 5"/>
-              <circle cx="200" cy="108" r="54" stroke="currentColor" stroke-opacity="0.22" stroke-width="1.2"/>
-              <circle cx="200" cy="108" r="26" stroke="#06b6d4" stroke-opacity="0.3" stroke-width="1.2" stroke-dasharray="3 3"/>
-              <line x1="108" y1="108" x2="292" y2="108" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
-              <line x1="200" y1="22" x2="200" y2="188" stroke="currentColor" stroke-opacity="0.18" stroke-width="1"/>
-              <!-- Runway strip -->
-              <rect x="86" y="162" width="228" height="16" rx="5" fill="var(--bg0)" fill-opacity="0.72" stroke="currentColor" stroke-opacity="0.35" stroke-width="1.2"/>
-              <line x1="106" y1="170" x2="294" y2="170" stroke="var(--t2)" stroke-opacity="0.65" stroke-width="1.5" stroke-dasharray="10 8"/>
-              <!-- Flight trajectory curve & delay interval halo -->
-              <path d="M56 146 Q 160 44 342 66" stroke="#7c3aed" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round"/>
-              <path d="M56 146 Q 160 44 342 66" stroke="#06b6d4" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 5"/>
-              <circle cx="56" cy="146" r="5.5" fill="#22c55e" stroke="var(--bg0)" stroke-width="2"/>
-              <circle cx="342" cy="66" r="5.5" fill="#f97316" stroke="var(--bg0)" stroke-width="2"/>
-              <!-- Live ADS-B aircraft icon at midpoint -->
-              <g transform="translate(200,82) rotate(-14)">
-                <circle cx="0" cy="0" r="18" fill="var(--bg0)" fill-opacity="0.8" stroke="#06b6d4" stroke-opacity="0.55" stroke-width="1.4"/>
-                <path d="M0 -10 L3 -2 L11 3 L11 6 L3 4 L3 9 L6 11 L6 13 L0 12 L-6 13 L-6 11 L-3 9 L-3 4 L-11 6 L-11 3 L-3 -2 Z" fill="currentColor"/>
-              </g>
-              <!-- Telemetry HUD badges -->
-              <rect x="22" y="18" width="108" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.78" stroke="#22c55e" stroke-opacity="0.5" stroke-width="1.2"/>
-              <circle cx="36" cy="30" r="4" fill="#22c55e"/>
-              <text x="46" y="34" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">VIDP · RADAR</text>
-              <rect x="276" y="18" width="102" height="24" rx="12" fill="var(--bg0)" fill-opacity="0.78" stroke="#7c3aed" stroke-opacity="0.55" stroke-width="1.2"/>
-              <circle cx="290" cy="30" r="4" fill="#7c3aed"/>
-              <text x="300" y="34" fill="var(--t1)" font-family="Space Grotesk, sans-serif" font-size="10" font-weight="700">MAE 6.06m</text>
-            </svg>
-          </div>
-          <div class="proj-info">
-            <div class="proj-tags"><span class="proj-tag">FastAPI</span><span class="proj-tag">XGBoost</span><span class="proj-tag">SimPy</span></div>
-            <h3>AeroMind AI — Airport Traffic &amp; Flight ML</h3>
-            <p class="proj-desc">Full-stack India-first aviation platform combining live ADS-B radar, METAR runway suitability, XGBoost conformal delay forecasting, and SimPy Digital Twin.</p>
-            <div class="proj-links">
-              <a href="https://github.com/sharmaansool" target="_blank" rel="noopener noreferrer" class="gh-link" aria-label="GitHub profile">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65S9 17.4 9 18v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
-              </a>
-              <a href="Project/project-aeromind.html" class="more-btn"><span>More Details</span><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h10"/><path d="m9 4 4 4-4 4"/></svg></a>
-            </div>
-          </div>
-        </div>
         <div class="card proj-card proj-more-card" id="projToggleCard" role="button" tabindex="0" aria-expanded="false" aria-label="Show more projects">
           <div class="proj-thumb pc-more">
             <svg viewBox="0 0 400 210" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
