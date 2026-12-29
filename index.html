@@ -495,8 +495,6 @@ button.ni{background:transparent;border:none;font-size:inherit}
 }
 
 /* Initial particle drop intro */
-html.intro-pending #heroDotCanvas{opacity:0}
-html.intro-pending .hero-photo-wrap{animation:none!important;transform:none!important}
 #heroIntroOverlay{
   position:fixed;inset:0;z-index:5;pointer-events:none;
   background:transparent;
@@ -727,7 +725,7 @@ html.intro-pending .hero-photo-wrap{animation:none!important;transform:none!impo
           </a>
         </div>
       </div>
-      <div class="hero-photo-wrap fi">
+      <div class="hero-photo-wrap">
         <canvas id="heroDotCanvas" class="hero-photo" width="480" height="480" role="img" aria-label="Ansool Sharma"></canvas>
       </div>
     </div>
@@ -1383,13 +1381,12 @@ html.intro-pending .hero-photo-wrap{animation:none!important;transform:none!impo
 
 <script>
 (function(){
-// Hide portrait before first paint if initial chamber intro will run
+// Show rain drop intro overlay on initial top-of-page load
 var root=document.getElementById('root');
 var reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 var startSy=window.scrollY||window.pageYOffset||0;
 var playIntro=!reduceMotion&&startSy<80&&!!document.getElementById('heroIntroOverlay');
 if(playIntro){
-  root.classList.add('intro-pending');
   var introElEarly=document.getElementById('heroIntroOverlay');
   if(introElEarly)introElEarly.style.display='block';
 }
@@ -1860,113 +1857,25 @@ document.querySelectorAll('.skill-card').forEach(function(card){
     lastCssW=cssW;
   }
 
-  function finishIntroImmediate(){
+  function finishIntroImmediate(alreadyDrawn){
     if(introFinished)return;
     introFinished=true;
-    draw();
-    root.classList.remove('intro-pending');
+    if(!alreadyDrawn)draw();
     if(overlay)overlay.style.display='none';
   }
 
   function clamp01(v){return v<0?0:(v>1?1:v);}
   function smooth01(e0,e1,x){var t=clamp01((x-e0)/(e1-e0));return t*t*(3-2*t);}
 
-  // GPU instanced sphere/droplet renderer with automatic Canvas2D fallback
-  function createDropletRenderer(glCanvas,maxCount){
-    var gl=glCanvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:false});
-    if(gl){
-      var vsSrc='#version 300 es\nprecision highp float;\n'+
-        'in vec2 aQuad;\nin vec4 aGeom;\nin vec4 aColor;\n'+
-        'uniform vec2 uRes;\nuniform float uDpr;\n'+
-        'out vec2 vUv;\nout vec4 vCol;\nout float vPGloss;\nout float vRadPx;\n'+
-        'void main(){\n'+
-        '  vUv=aQuad;\n  vCol=aColor;\n  vPGloss=aGeom.w;\n  vRadPx=aGeom.z*uDpr;\n'+
-        '  vec2 pos=(aGeom.xy+aQuad*(aGeom.z*1.25));\n'+
-        '  vec2 clip=(pos*uDpr/uRes)*2.0-1.0;\n'+
-        '  gl_Position=vec4(clip.x,-clip.y,0.0,1.0);\n'+
-        '}';
-      var fsSrc='#version 300 es\nprecision highp float;\n'+
-        'in vec2 vUv;\nin vec4 vCol;\nin float vPGloss;\nin float vRadPx;\n'+
-        'out vec4 outColor;\n'+
-        'void main(){\n'+
-        '  float d=length(vUv)*1.25;\n'+
-        '  float edge=1.15/max(vRadPx,2.0);\n'+
-        '  if(d>1.0+edge) discard;\n'+
-        '  float aa=1.0-smoothstep(1.0-edge,1.0+edge,d);\n'+
-        '  float z=sqrt(max(0.0,1.0-min(d,1.0)*min(d,1.0)));\n'+
-        '  vec3 n=normalize(vec3(vUv.x*1.25,-vUv.y*1.25,z));\n'+
-        '  vec3 ld=normalize(vec3(-0.44,0.56,0.70));\n'+
-        '  vec3 hv=normalize(ld+vec3(0.0,0.0,1.0));\n'+
-        '  float diff=max(dot(n,ld),0.0);\n'+
-        '  float spec=pow(max(dot(n,hv),0.0),30.0);\n'+
-        '  float rim=pow(1.0-max(n.z,0.0),2.3);\n'+
-        '  vec3 shaded=vCol.rgb*(0.62+0.54*diff)+vec3(1.0,0.99,0.98)*(spec*0.64)+mix(vCol.rgb,vec3(0.55,0.85,1.0),0.45)*(rim*0.24);\n'+
-        '  vec3 rgb=mix(vCol.rgb,shaded,vPGloss);\n'+
-        '  outColor=vec4(rgb,vCol.a*aa);\n'+
-        '}';
-
-      function compile(type,src){
-        var s=gl.createShader(type);
-        gl.shaderSource(s,src);
-        gl.compileShader(s);
-        if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)){gl.deleteShader(s);return null;}
-        return s;
-      }
-      var vs=compile(gl.VERTEX_SHADER,vsSrc);
-      var fs=compile(gl.FRAGMENT_SHADER,fsSrc);
-      var prog=vs&&fs?gl.createProgram():null;
-      if(prog){
-        gl.attachShader(prog,vs);gl.attachShader(prog,fs);
-        gl.linkProgram(prog);
-        if(gl.getProgramParameter(prog,gl.LINK_STATUS)){
-          var vao=gl.createVertexArray();
-          gl.bindVertexArray(vao);
-          var quadBuf=gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER,quadBuf);
-          gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-          var locQ=gl.getAttribLocation(prog,'aQuad');
-          gl.enableVertexAttribArray(locQ);
-          gl.vertexAttribPointer(locQ,2,gl.FLOAT,false,0,0);
-
-          var instBuf=gl.createBuffer();
-          gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
-          gl.bufferData(gl.ARRAY_BUFFER,maxCount*8*4,gl.DYNAMIC_DRAW);
-          var locG=gl.getAttribLocation(prog,'aGeom');
-          var locC=gl.getAttribLocation(prog,'aColor');
-          gl.enableVertexAttribArray(locG);
-          gl.vertexAttribPointer(locG,4,gl.FLOAT,false,32,0);
-          gl.vertexAttribDivisor(locG,1);
-          gl.enableVertexAttribArray(locC);
-          gl.vertexAttribPointer(locC,4,gl.FLOAT,false,32,16);
-          gl.vertexAttribDivisor(locC,1);
-
-          var uRes=gl.getUniformLocation(prog,'uRes');
-          var uDpr=gl.getUniformLocation(prog,'uDpr');
-
-          return {
-            render:function(data,count,pxW,pxH,dpr){
-              gl.viewport(0,0,pxW,pxH);
-              gl.clearColor(0,0,0,0);
-              gl.clear(gl.COLOR_BUFFER_BIT);
-              if(!count)return;
-              gl.enable(gl.BLEND);
-              gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
-              gl.useProgram(prog);
-              gl.bindVertexArray(vao);
-              gl.bindBuffer(gl.ARRAY_BUFFER,instBuf);
-              gl.bufferSubData(gl.ARRAY_BUFFER,0,data.subarray(0,count*8));
-              gl.uniform2f(uRes,pxW,pxH);
-              gl.uniform1f(uDpr,dpr);
-              gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,count);
-            }
-          };
-        }
-      }
-    }
-
-    // Canvas2D fallback if WebGL2 is unavailable
-    var c2d=glCanvas.getContext('2d');
+  // Canvas2D airborne droplet renderer (identical color/AA space to heroDotCanvas)
+  function createDropletRenderer(cv){
+    var c2d=cv.getContext('2d');
     return {
+      clear:function(pxW,pxH,dpr){
+        if(!c2d)return;
+        c2d.setTransform(dpr,0,0,dpr,0,0);
+        c2d.clearRect(0,0,pxW/dpr,pxH/dpr);
+      },
       render:function(data,count,pxW,pxH,dpr){
         if(!c2d)return;
         c2d.setTransform(dpr,0,0,dpr,0,0);
@@ -1979,8 +1888,13 @@ document.querySelectorAll('.skill-card').forEach(function(card){
           c2d.beginPath();
           c2d.arc(x,y,r,0,Math.PI*2);
           c2d.fill();
-          if(pGloss>0.2&&r>1.8){
-            c2d.fillStyle='rgba(255,255,255,'+(0.34*pGloss*ca).toFixed(3)+')';
+          if(pGloss>0.12&&r>1.6){
+            // Subtle bottom shadow crescent & top-left droplet highlight while falling
+            c2d.fillStyle='rgba(0,0,0,'+(0.16*pGloss*ca).toFixed(3)+')';
+            c2d.beginPath();
+            c2d.arc(x,y,r,0.2,Math.PI-0.2);
+            c2d.fill();
+            c2d.fillStyle='rgba(255,255,255,'+(0.38*pGloss*ca).toFixed(3)+')';
             c2d.beginPath();
             c2d.arc(x-r*0.32,y-r*0.32,r*0.28,0,Math.PI*2);
             c2d.fill();
@@ -2004,12 +1918,35 @@ document.querySelectorAll('.skill-card').forEach(function(card){
     try{
       dots=samplePortrait(grid,root.classList.contains('light'));
     }catch(err){
-      finishIntroImmediate();
+      finishIntroImmediate(false);
       return;
     }
-    if(!dots.length){finishIntroImmediate();return;}
+    if(!dots.length){finishIntroImmediate(false);return;}
 
-    var renderer=createDropletRenderer(glCv,dots.length);
+    var renderer=createDropletRenderer(glCv);
+
+    function syncHeroCanvasSize(){
+      var cssW=canvas.clientWidth||520;
+      var curDpr=Math.min(window.devicePixelRatio||1,2);
+      var pxSize=Math.round(cssW*curDpr);
+      if(canvas.width!==pxSize||canvas.height!==pxSize){
+        canvas.width=pxSize;
+        canvas.height=pxSize;
+      }
+      lastGrid=grid;
+      lastCssW=cssW;
+      return pxSize;
+    }
+
+    function stampDot(d,pxSize){
+      ctx.fillStyle='rgba('+d.r+','+d.g+','+d.b+','+d.a.toFixed(3)+')';
+      ctx.beginPath();
+      ctx.arc(d.nx*pxSize,d.ny*pxSize,d.rRatio*pxSize,0,Math.PI*2);
+      ctx.fill();
+    }
+
+    var heroPxSize=syncHeroCanvasSize();
+    ctx.clearRect(0,0,heroPxSize,heroPxSize);
 
     function resizeCanvases(){
       vw=window.innerWidth||1280;
@@ -2017,8 +1954,13 @@ document.querySelectorAll('.skill-card').forEach(function(card){
       dpr=Math.min(window.devicePixelRatio||1,2);
       var pw=Math.round(vw*dpr),ph=Math.round(vh*dpr);
       if(glCv.width!==pw||glCv.height!==ph){glCv.width=pw;glCv.height=ph;}
+      heroW=canvas.clientWidth||440;
+      heroPxSize=syncHeroCanvasSize();
+      ctx.clearRect(0,0,heroPxSize,heroPxSize);
+      for(var k=0;k<N;k++){
+        if(stage[k]===2)stampDot(dots[k],heroPxSize);
+      }
     }
-    resizeCanvases();
 
     function getTargetBox(){
       var hr=canvas.getBoundingClientRect();
@@ -2054,20 +1996,16 @@ document.querySelectorAll('.skill-card').forEach(function(card){
     var cellHead=new Int32Array(cols*rows);
     var cellNext=new Int32Array(N);
 
+    resizeCanvases();
+
     var startTime=null,lastTime=null;
     var scrollSkipped=false;
     function onEarlyScroll(){
       if(!introFinished&&(window.scrollY||window.pageYOffset||0)>120&&!scrollSkipped){
         scrollSkipped=true;
-        overlay.style.transition='opacity .32s ease';
-        overlay.style.opacity='0';
-        root.classList.remove('intro-pending');
-        draw();
-        setTimeout(function(){
-          window.removeEventListener('scroll',onEarlyScroll);
-          window.removeEventListener('resize',resizeCanvases);
-          finishIntroImmediate();
-        },340);
+        window.removeEventListener('scroll',onEarlyScroll);
+        window.removeEventListener('resize',resizeCanvases);
+        finishIntroImmediate(false);
       }
     }
     window.addEventListener('scroll',onEarlyScroll,{passive:true});
@@ -2080,10 +2018,10 @@ document.querySelectorAll('.skill-card').forEach(function(card){
       var dt=Math.min(0.032,Math.max(0.004,(now-lastTime)/1000));
       lastTime=now;
 
-      // Timeline end once every droplet has landed cleanly in its pixel target
-      var HOLD_START=2.82;
-      var END_TIME=3.02;
+      var HOLD_START=2.85;
+      var END_TIME=3.10;
       var box=getTargetBox();
+      heroPxSize=syncHeroCanvasSize();
 
       // Spatial hash covering fall stream above & inside hero portrait area
       var gridPad=48;
@@ -2092,17 +2030,19 @@ document.querySelectorAll('.skill-card').forEach(function(card){
       var csX=gW/cols,csY=gH/rows;
       cellHead.fill(-1);
 
-      var airCount=0;
+      var airCount=0,settledCount=0;
       for(var i=0;i<N;i++){
+        if(stage[i]===2){settledCount++;continue;}
         if(t<delay[i])continue;
         var d=dots[i];
         var tx=box.x+d.nx*box.w;
         var ty=box.y+d.ny*box.h;
 
-        if(stage[i]===2||t>=END_TIME){
-          px[i]=tx;py[i]=ty;vx[i]=0;vy[i]=0;
+        if(t>=END_TIME){
           stage[i]=2;
           settleT[i]=1;
+          stampDot(d,heroPxSize);
+          settledCount++;
           continue;
         }
 
@@ -2132,15 +2072,17 @@ document.querySelectorAll('.skill-card').forEach(function(card){
           }
         }else{
           // Micro-bounce landing and critically-damped alignment onto exact pixel target
-          settleT[i]+=dt/0.28;
+          settleT[i]+=dt/0.26;
           vx[i]=vx[i]*Math.exp(-15*dt)+(tx-px[i])*120*dt;
           vy[i]=vy[i]*Math.exp(-13*dt)+(ty-py[i])*145*dt;
           px[i]+=vx[i]*dt;
           py[i]+=vy[i]*dt;
-          if(settleT[i]>=1||(Math.abs(tx-px[i])<0.18&&Math.abs(ty-py[i])<0.18&&settleT[i]>0.55)){
+          if(settleT[i]>=1||(Math.abs(tx-px[i])<0.2&&Math.abs(ty-py[i])<0.2&&settleT[i]>0.55)){
             px[i]=tx;py[i]=ty;vx[i]=0;vy[i]=0;
             stage[i]=2;
             settleT[i]=1;
+            stampDot(d,heroPxSize);
+            settledCount++;
           }
         }
       }
@@ -2190,12 +2132,12 @@ document.querySelectorAll('.skill-card').forEach(function(card){
         }
       }
 
-      // Pack active droplets for instanced GPU draw (exact settled pixel match)
+      // Draw ONLY still-falling/settling droplets; settled dots live directly on heroDotCanvas
       var outN=0;
       for(var i=0;i<N;i++){
-        if(t<delay[i])continue;
+        if(stage[i]===2||t<delay[i])continue;
         var dt2=dots[i];
-        var sProg=stage[i]===2?1:(stage[i]===1?clamp01(settleT[i]):0);
+        var sProg=stage[i]===1?clamp01(settleT[i]):0;
         var sSm=sProg*sProg*(3-2*sProg);
         var bRad=dt2.rRatio*box.w;
         var rad2=bRad*(mul[i]+(1-mul[i])*sSm);
@@ -2213,14 +2155,15 @@ document.querySelectorAll('.skill-card').forEach(function(card){
       }
 
       var pxW=Math.round(vw*dpr),pxH=Math.round(vh*dpr);
-      renderer.render(instData,outN,pxW,pxH,dpr);
-
-      if(t>=END_TIME){
+      if(settledCount>=N||t>=END_TIME){
+        renderer.clear(pxW,pxH,dpr);
         window.removeEventListener('scroll',onEarlyScroll);
         window.removeEventListener('resize',resizeCanvases);
-        finishIntroImmediate();
+        finishIntroImmediate(true);
         return;
       }
+
+      renderer.render(instData,outN,pxW,pxH,dpr);
       requestAnimationFrame(tick);
     }
 
@@ -2228,27 +2171,29 @@ document.querySelectorAll('.skill-card').forEach(function(card){
   }
 
   function handleReady(){
-    draw();
     if(!introFinished){
       runIntroChamber();
+    }else{
+      draw();
     }
   }
 
   img.onload=handleReady;
-  img.onerror=finishIntroImmediate;
+  img.onerror=function(){finishIntroImmediate(false);};
   img.src='Docs/Photo-nobg.png?v=2';
   if(img.complete&&img.naturalWidth)handleReady();
 
   // Safety fallback in case image decode stalls on slow connections
   if(!introFinished){
-    setTimeout(function(){if(!introStarted)finishIntroImmediate();},3200);
-    setTimeout(finishIntroImmediate,6500);
+    setTimeout(function(){if(!introStarted)finishIntroImmediate(false);},3200);
+    setTimeout(function(){finishIntroImmediate(false);},6500);
   }
 
   if('MutationObserver' in window){
-    new MutationObserver(draw).observe(root,{attributes:true,attributeFilter:['class']});
+    new MutationObserver(function(){if(introFinished)draw();}).observe(root,{attributes:true,attributeFilter:['class']});
   }
   window.addEventListener('resize',function(){
+    if(!introFinished)return;
     var cw=canvas.clientWidth||520;
     var nextGrid=cw<320?46:60;
     if(nextGrid!==lastGrid||Math.abs(cw-lastCssW)>24)draw();
